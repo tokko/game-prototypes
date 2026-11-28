@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111922">
+  <title>Demon Siege</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js" } }
+  </script>
+</head>
+<body>
+  <main id="game" aria-label="Demon Siege first night">
+    <div id="world" aria-hidden="true"></div>
+    <canvas id="input-surface" aria-label="Game world. Use WASD to move, mouse to aim, and Space to strike." tabindex="0"></canvas>
+    <section id="hud" aria-label="Game status">
+      <header class="topline">
+        <div class="brand"><span class="brand-mark">✦</span><div><strong>DEMON SIEGE</strong><small>THE FIRST NIGHT</small></div></div>
+        <div id="cycle" class="cycle"><span id="phase-label">DUSK</span><i></i><span id="clock-label">PORTAL RISING</span></div>
+        <div class="health"><span>VITALITY</span><div class="bar"><i id="health-fill"></i></div><b id="health-value">100</b></div>
+      </header>
+
+      <div class="left-note"><span class="eyebrow">FIELD NOTES</span><p id="objective">The pass is quiet.<br>Stay ready for sundown.</p></div>
+      <div id="spell-radial" aria-label="Element radial" hidden>
+        <div class="radial-ring"></div>
+        <div class="radial-link" aria-hidden="true"></div>
+        <div class="radial-center">DRAW<br><small>TO COMBINE</small></div>
+        <div class="element water" data-element="water"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path class="drop" d="M12 2.5C9.1 6.4 5.4 10.6 5.4 14.7a6.6 6.6 0 0 0 13.2 0C18.6 10.6 14.9 6.4 12 2.5Z"/><path class="glint" d="M8.2 14.8a3.8 3.8 0 0 0 3.8 3.8"/></svg></span><b>WATER</b></div>
+        <div class="element cold" data-element="cold"><span>❄</span><b>COLD</b></div>
+        <div class="radial-prompt">SWEEP THROUGH BOTH ELEMENTS</div>
+      </div>
+      <div id="gesture-trail" aria-hidden="true"></div>
+      <div id="aim-label" aria-hidden="true">AIM</div>
+
+      <aside class="spell-card">
+        <div class="spell-icon">❄</div><div class="spell-copy"><span id="spell-state">NO SPELL PREPARED</span><b id="spell-name">SWORD &amp; STEEL</b></div>
+        <div class="mana"><span>MANA</span><b id="mana-value">0</b><i></i><div class="bar"><i id="mana-fill"></i></div></div>
+      </aside>
+
+      <footer class="bottomline">
+        <div class="controls"><span><kbd>W A S D</kbd> MOVE</span><span><kbd>SPACE</kbd> SWORD</span><span><kbd>RMB</kbd> WATER + COLD</span><span><kbd>SHIFT</kbd> + <kbd>LMB DRAG</kbd> ICE WALL</span></div>
+        <div id="cast-feedback" role="status" aria-live="polite">Souls left on the field will fade at dawn.</div>
+      </footer>
+
+      <section id="outcome" class="outcome" hidden aria-live="assertive">
+        <div class="outcome-panel"><span id="outcome-kicker">DAWN</span><h1 id="outcome-title">THE PASS HOLDS</h1><p id="outcome-message">The remaining souls fade with the night.</p><button id="restart" type="button">RISE AGAIN <span>↻</span></button></div>
+      </section>
+    </section>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
