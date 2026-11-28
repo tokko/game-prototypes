@@ -3,8 +3,8 @@
 import * as THREE from 'three';
 import { rng, toonMaterial, inkMaterial, additiveMaterial, basicMaterial, buildHull, mergeParts, canvasTexture, glowTexture, between, box, TAU } from '../toon.js';
 
-const WOOD = '#8a5a44';
-const WOOD_DARK = '#6a4234';
+const WOOD = '#6e4a40';
+const WOOD_DARK = '#553a34';
 const GOLD = '#c79a4a';
 const IRON = '#4c261a';
 
@@ -85,11 +85,11 @@ export function createDressing({ root, layout, site, gradient, rim, seed }) {
     const h = random.range(0.35, 0.5);
     if (!site.sweepClear(x, z, 0, h, 0.3)) return;
     if (k % 3 === 2) {
-      solidParts.push({ geo: new THREE.CylinderGeometry(0.19, 0.17, h, 10).translate(x, h / 2, z), color: '#7a4c38' });
+      solidParts.push({ geo: new THREE.CylinderGeometry(0.19, 0.17, h, 10).translate(x, h / 2, z), color: '#6a4638' });
       for (const y of [0.2, 0.8]) solidParts.push({ geo: new THREE.CylinderGeometry(0.196, 0.196, 0.035, 10).translate(x, h * y, z), color: '#4a3a3a' });
     } else {
       const g = new THREE.BoxGeometry(h * 1.05, h, h).rotateY(random.range(-0.4, 0.4)).translate(x, h / 2, z);
-      solidParts.push({ geo: g, color: '#93653f' });
+      solidParts.push({ geo: g, color: '#7a5644' });
       solidParts.push({ geo: new THREE.BoxGeometry(h * 1.08, 0.05, h * 1.03).translate(x, h * 0.98, z), color: '#5e3c2c' });
       solidParts.push({ geo: new THREE.BoxGeometry(h * 1.08, 0.05, h * 1.03).translate(x, h * 0.04, z), color: '#5e3c2c' });
     }
@@ -117,7 +117,7 @@ export function createDressing({ root, layout, site, gradient, rim, seed }) {
     }
     glowParts.push({ geo: new THREE.CylinderGeometry(0.105, 0.105, 0.28, 6).translate(hx, cageY, hz), color: '#f49e3e', glow: 1 });
     glowParts.push({ geo: new THREE.SphereGeometry(0.06, 8, 6).translate(hx, cageY, hz), color: '#fdf19e', glow: 1 });
-    const light = new THREE.PointLight(0xffb055, 5, 5, 2);
+    const light = new THREE.PointLight(0xffb055, 5, 3.5, 2);
     light.position.set(hx, cageY, hz);
     root.add(light);
     const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffb055, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.55 }));
@@ -126,7 +126,7 @@ export function createDressing({ root, layout, site, gradient, rim, seed }) {
     halo.position.set(hx, cageY, hz);
     halo.renderOrder = 5;
     root.add(halo);
-    const pool = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 3.2).rotateX(-Math.PI / 2), additiveMaterial({ map: glowTex, color: 0xe98a35, opacity: 0.35 }));
+    const pool = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 3.2).rotateX(-Math.PI / 2), additiveMaterial({ map: glowTex, color: 0xe98a35, opacity: 0.2 }));
     pool.position.set(hx, 0.025, hz);
     pool.renderOrder = 1;
     root.add(pool);
@@ -213,11 +213,11 @@ export function createDressing({ root, layout, site, gradient, rim, seed }) {
       const flicker = 0.94 + 0.06 * Math.sin(time * 13.1) * Math.sin(time * 7.3);
       for (const l of lanterns) {
         l.light.intensity = lanternLevel * flicker;
-        const k = Math.min(1, lanternLevel / 5);
-        l.pool.material.opacity = 0.35 * k * flicker;
+        const k = Math.min(1, lanternLevel / 3);
+        l.pool.material.opacity = 0.2 * k * flicker;
         l.halo.material.opacity = 0.55 * k;
       }
-      propMat.userData.u.uGlowGain.value = 0.35 + 0.65 * Math.min(1, lanternLevel / 5);
+      propMat.userData.u.uGlowGain.value = 0.35 + 0.65 * Math.min(1, lanternLevel / 3);
     },
   };
 }

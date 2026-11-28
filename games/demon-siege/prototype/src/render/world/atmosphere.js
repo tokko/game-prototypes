@@ -18,7 +18,7 @@ export const PHASE_LOOK = {
     fog: '#2e3391', top: '#2f2f9a', mid: '#4644c1', hor: '#c074e6', band: '#e782e0',
   },
   dawn: {
-    key: '#ffd27a', keyI: 3.1, keyDir: V3(-0.59, 0.56, 0.59),
+    key: '#ffd27a', keyI: 2.7, keyDir: V3(-0.59, 0.56, 0.59),
     sky: '#cfe0ff', ground: '#8a9a7a', hemiI: 1.4,
     rim: '#ffe1a0', rimDir: V3(-0.6, 0.7, 0.2), rimS: 1,
     fog: '#f3c690', top: '#f4b9a3', mid: '#fcd38a', hor: '#fdf09e', band: '#fff4c0',

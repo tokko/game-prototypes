@@ -44,21 +44,23 @@ function crystalSpecs(seg, limit = 99) {
   const primaryEvery = random() < 0.5 ? 2 : 3;
   const offset = Math.floor(random() * primaryEvery);
   const L = Math.max(0.3, seg.length);
+  const dominantIndex = Math.floor(random() * n);
   for (let k = 0; k < n; k++) {
     const t = (k + 0.5) / n;
-    const primary = (k + offset) % primaryEvery === 0;
+    const dominant = k === dominantIndex;
+    const primary = dominant || (k + offset) % primaryEvery === 0;
     specs.push({
       along: (t - 0.5) * L * 1.05 + random.range(-0.05, 0.05),
       across: (k % 2 ? 1 : -1) * random.range(0.04, 0.16),
-      radius: random.range(0.175, 0.3),
-      height: (seg.height || 2.4) * (primary ? random.range(0.93, 1.0) : random.range(0.55, 0.75)),
+      radius: dominant ? random.range(0.3, 0.375) : random.range(0.15, 0.25),
+      height: (seg.height || 2.4) * (primary ? random.range(0.93, 1.0) : random.range(0.45, 0.8)),
       primary,
       sides: random() < 0.5 ? 5 : 6,
       body: random.range(0.72, 0.85),
-      apexX: random.range(-0.35, 0.35),
-      apexZ: random.range(-0.35, 0.35),
+      apexX: random.range(-0.5, 0.5),
+      apexZ: random.range(-0.5, 0.5),
       slant: random() * TAU,
-      slantAmt: random.range(0.1, 0.25),
+      slantAmt: random.range(0.25, 0.5),
       leanX: random.range(-6, 6) * Math.PI / 180,
       leanZ: random.range(-6, 6) * Math.PI / 180,
       rot: random() * TAU,
@@ -123,12 +125,10 @@ function clusterGeometry(seg, specs, snapped = 0) {
       const wnz = -nx * yawS + nz * yawC;
       const fz = Math.max(0, wnz);
       const fx = Math.max(0, wnx);
-      if (fz + fx > 0.02) {
-        tmp.copy(MID).multiplyScalar(fz / (fz + fx)).add(BODY.clone().lerp(BODY2, clamp(1 - ny * 2)).multiplyScalar(fx / (fz + fx)));
-      } else {
-        tmp.copy(DEEP);
-      }
-      tmp.lerp(DEEP, clamp(1 - (fz + fx) * 1.4));
+      // Three values: +Z faces mid/body, +X faces body-dark, back faces deep.
+      if (fz > fx && fz > 0.2) tmp.copy(BODY).lerp(MID, clamp(fz * 1.2));
+      else if (fx >= fz && fx > 0.2) tmp.copy(BODY2);
+      else tmp.copy(DEEP);
       if (ny > 0.3) tmp.lerp(ny > 0.7 ? TIP : LIGHT, smoothstep(0.3, 0.75, ny));
       for (const p of [a, b, c]) {
         pos.push(p[0], p[1], p[2]);
@@ -193,23 +193,41 @@ function hullOf(geometry, width) {
   return g;
 }
 
-function apronGeometry(seg, random, reach = [0.25, 0.4]) {
+function apronGeometry(seg, random, reach = [0.2, 0.45]) {
   const hw = (seg.width || 0.8) / 2;
   const hl = seg.length / 2;
   const shape = new THREE.Shape();
   const pts = [];
   const per = 2 * (2 * hw + 2 * hl);
-  const n = Math.max(14, Math.round(per / 0.12));
+  const n = Math.max(8, Math.round(per / 0.3));
   for (let k = 0; k < n; k++) {
-    const t = (k / n) * per;
+    const t = Math.min(per - 0.001, Math.max(0, (k / n) * per + random.range(-0.08, 0.08)));
     let x; let z; let ox; let oz;
     if (t < 2 * hl) { x = hw; z = -hl + t; ox = 1; oz = 0; } else if (t < 2 * hl + 2 * hw) { x = hw - (t - 2 * hl); z = hl; ox = 0; oz = 1; } else if (t < 4 * hl + 2 * hw) { x = -hw; z = hl - (t - 2 * hl - 2 * hw); ox = -1; oz = 0; } else { x = -hw + (t - 4 * hl - 2 * hw); z = -hl; ox = 0; oz = -1; }
-    const r = k % 2 ? random.range(reach[0], reach[1]) : random.range(0.02, 0.1);
+    const r = random() < 0.3 ? random.range(reach[0], reach[1]) : random.range(0.03, 0.1);
     pts.push([x * 0.8 + ox * r, z + oz * r]);
   }
   pts.forEach(([x, z], k) => (k ? shape.lineTo(x, -z) : shape.moveTo(x, -z)));
   shape.closePath();
-  const g = new THREE.ShapeGeometry(shape);
+  // Detached frost flecks around the splash.
+  const shapes = [shape];
+  const flecks = 6 + Math.floor(random() * 5);
+  for (let f = 0; f < flecks; f++) {
+    const side = random() < 0.5 ? -1 : 1;
+    const fx = side * (hw * 0.8 + random.range(0.15, 0.6));
+    const fz = random.range(-hl - 0.2, hl + 0.2);
+    const fr = random.range(0.03, 0.07);
+    const fl = new THREE.Shape();
+    for (let k = 0; k < 5; k++) {
+      const a = (k / 5) * TAU + random.range(-0.3, 0.3);
+      const rr = fr * random.range(0.6, 1.2);
+      if (k) fl.lineTo(fx + Math.cos(a) * rr, -(fz + Math.sin(a) * rr));
+      else fl.moveTo(fx + Math.cos(a) * rr, -(fz + Math.sin(a) * rr));
+    }
+    fl.closePath();
+    shapes.push(fl);
+  }
+  const g = new THREE.ShapeGeometry(shapes);
   g.rotateX(-Math.PI / 2);
   return g;
 }
@@ -267,7 +285,7 @@ export function createIce({ root, particles, sparks, effects, seed }) {
     const material = iceMaterial(0.85);
     const ridgeMat = new THREE.LineBasicMaterial({ color: 0xe6fbff, transparent: true, opacity: 1, toneMapped: false });
     const crackMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.95, toneMapped: false });
-    const apronMat = basicMaterial({ color: 0xd8f6ff, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide });
+    const apronMat = basicMaterial({ color: 0xd8f6ff, transparent: true, opacity: 0.6, depthWrite: false, side: THREE.DoubleSide });
     const apron = new THREE.Mesh(apronGeometry(seg, rng(hashSeed(seg.x, seg.z))), apronMat);
     apron.position.y = 0.018;
     apron.renderOrder = 2;
@@ -451,7 +469,7 @@ export function createIce({ root, particles, sparks, effects, seed }) {
       record.crystals.position.x = shakeX;
       record.crystals.visible = !record.hidden && record.delay <= 0;
       record.apron.scale.set(apronS * (1 - 0.6 * melt), 1, apronS * (1 - 0.3 * melt));
-      record.apronMat.opacity = 0.85 * (1 - melt * 0.8);
+      record.apronMat.opacity = 0.6 * (1 - melt * 0.8);
       record.apron.visible = !record.hidden;
       const u = record.material.uniforms;
       u.uFlash.value = record.flash * 0.6;

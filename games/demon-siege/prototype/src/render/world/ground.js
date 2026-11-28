@@ -59,8 +59,8 @@ export function createGround({ root, layout, site, solids, gradient, rim, seed }
   inner.renderOrder = -5;
   inner.material.depthWrite = true;
 
-  buildScatter({ root, layout, site, solids, gradient, rim, random });
-  return { textures };
+  const { stoneMat } = buildScatter({ root, layout, site, solids, gradient, rim, random });
+  return { textures, stoneMat };
 }
 
 // ---------------------------------------------------------------------------
@@ -79,17 +79,19 @@ function planPaint(random, site, layout, solids) {
   // 2. road layers
   items.push({ t: 'road', road });
   for (let i = 0; i < 320; i++) {
-    const p = road[Math.floor(random() * road.length)];
-    const next = road[Math.min(road.length - 1, road.indexOf(p) + 1)];
-    const ang = Math.atan2(next.z - p.z, next.x - p.x) + random.sign() * Math.PI / 2;
+    const index = Math.floor(random() * road.length);
+    const p = road[index];
+    const next = road[Math.min(road.length - 1, index + 1)];
+    const tangent = Math.atan2(next.z - p.z, next.x - p.x);
+    const ang = tangent + random.sign() * Math.PI / 2;
     const off = p.w / 2 + random.range(-0.12, 0.06);
-    items.push({ t: 'blob', x: p.x + Math.cos(ang) * off, z: p.z + Math.sin(ang) * off, r: random.range(0.05, 0.16), c: random.pick(['#6f8f5a', '#5c7c4f', '#6a8a56']), a: 1 });
+    items.push({ t: 'blob', x: p.x + Math.cos(ang) * off, z: p.z + Math.sin(ang) * off, r: random.range(0.05, 0.16), c: random.pick(['#6f8f5a', '#5c7c4f', '#6a8a56']), a: 1, ang: tangent, seed: random() * 1000 });
   }
-  for (let i = 0; i < 220; i++) {
+  for (let i = 0; i < 80; i++) {
     const p = road[Math.floor(random() * road.length)];
     const ang = random() * TAU;
     const off = p.w / 2 + random.range(0, 0.45);
-    items.push({ t: 'blob', x: p.x + Math.cos(ang) * off, z: p.z + Math.sin(ang) * off, r: random.range(0.03, 0.11), c: random.pick(['#b8906f', '#a8846e', '#c9a07d']), a: 0.85 });
+    items.push({ t: 'blob', x: p.x + Math.cos(ang) * off, z: p.z + Math.sin(ang) * off, r: random.range(0.03, 0.11), c: random.pick(['#b8906f', '#a8846e', '#c9a07d']), a: 0.5, ang: random() * TAU, seed: random() * 1000 });
   }
   for (let i = 0; i < 8; i++) {
     const p = road[Math.floor(random.range(0.05, 0.95) * road.length)];
@@ -98,7 +100,7 @@ function planPaint(random, site, layout, solids) {
     items.push({ t: 'soil', x: p.x + Math.cos(ang) * off, z: p.z + Math.sin(ang) * off, r: random.range(0.25, 0.5), seed: random() * 1000 });
   }
   // 3. cracks, mostly on the road
-  for (let i = 0; i < 130; i++) {
+  for (let i = 0; i < 320; i++) {
     let x; let z;
     if (random() < 0.85) {
       const p = road[Math.floor(random() * road.length)];
@@ -110,22 +112,22 @@ function planPaint(random, site, layout, solids) {
     }
     const pts = [[x, z]];
     let a = random() * TAU;
-    const n = 2 + Math.floor(random() * 3);
+    const n = 3 + Math.floor(random() * 3);
     for (let k = 0; k < n; k++) {
       a += random.range(-1.1, 1.1);
-      const l = random.range(0.08, 0.22);
+      const l = random.range(0.05, 0.14);
       x += Math.cos(a) * l; z += Math.sin(a) * l;
       pts.push([x, z]);
     }
-    items.push({ t: 'crack', pts, w: random.range(0.012, 0.022) });
+    items.push({ t: 'crack', pts, w: random.range(0.006, 0.011) });
   }
   // 4. pebbles and chips
-  for (let i = 0; i < 420; i++) {
+  for (let i = 0; i < 200; i++) {
     const x = random.range(OUTER.minX, OUTER.maxX);
     const z = random.range(OUTER.minZ, OUTER.maxZ);
     const rd = site.roadDistance(x, z);
     if (rd.d < rd.w * 0.3 && random() < 0.6) continue;
-    items.push({ t: 'pebble', x, z, r: random.range(0.025, 0.07), e: random.range(0.5, 0.9), a: random() * TAU, c: random.pick(['#8b90ad', '#777d9c', '#9a9cb4', '#6f7590']) });
+    items.push({ t: 'pebble', x, z, r: random.range(0.025, 0.07), e: random.range(0.5, 0.9), a: random() * TAU, c: random.pick(['#6f7590', '#62688a', '#777d9c']) });
   }
   // 5. grass strokes along the up-screen diagonal
   let placed = 0;
@@ -189,11 +191,21 @@ function drawItems(ctx, items, rect, pxPerUnit) {
       }
       case 'road': drawRoad(ctx, it.road); break;
       case 'blob': {
-        if (!inRect(it.x, it.z, it.r)) break;
+        if (!inRect(it.x, it.z, it.r * 2)) break;
+        // Ragged seven-point ellipse stretched 1.6 x 0.6 along the road tangent.
+        const r = rng(it.seed | 0);
+        const ca = Math.cos(it.ang); const sa = Math.sin(it.ang);
         ctx.globalAlpha = it.a;
         ctx.fillStyle = it.c;
         ctx.beginPath();
-        ctx.ellipse(it.x, it.z, it.r, it.r * 0.7, (it.x * 7) % TAU, 0, TAU);
+        for (let k = 0; k < 7; k++) {
+          const a = (k / 7) * TAU + r.range(-0.25, 0.25);
+          const rr = it.r * r.range(0.65, 1.15);
+          const lx = Math.cos(a) * rr * 1.6;
+          const lz = Math.sin(a) * rr * 0.6;
+          ctx.lineTo(it.x + lx * ca - lz * sa, it.z + lx * sa + lz * ca);
+        }
+        ctx.closePath();
         ctx.fill();
         ctx.globalAlpha = 1;
         break;
@@ -210,14 +222,11 @@ function drawItems(ctx, items, rect, pxPerUnit) {
         }
         ctx.closePath();
         ctx.fill();
-        ctx.fillStyle = '#b8936f';
-        ctx.beginPath();
-        ctx.ellipse(it.x, it.z, it.r * 0.5, it.r * 0.35, 0, 0, TAU);
-        ctx.fill();
         break;
       }
       case 'crack': {
         if (!inRect(it.pts[0][0], it.pts[0][1], 1)) break;
+        ctx.globalAlpha = 0.55;
         ctx.strokeStyle = '#7a5a55';
         ctx.lineWidth = it.w;
         ctx.lineCap = 'round';
@@ -225,6 +234,7 @@ function drawItems(ctx, items, rect, pxPerUnit) {
         ctx.beginPath();
         it.pts.forEach(([x, z], k) => (k ? ctx.lineTo(x, z) : ctx.moveTo(x, z)));
         ctx.stroke();
+        ctx.globalAlpha = 1;
         break;
       }
       case 'pebble': {
@@ -403,6 +413,15 @@ function buildScatter({ root, layout, site, solids, gradient, rim, random }) {
     const h = nearRoad ? random.range(0.06, 0.12) : nearCliff || outside ? random.range(0.14, 0.3) : random.range(0.09, 0.18);
     tufts.push({ x, z, h, c: random.pick(['#6f8f5a', '#86a05e', '#5a8068', '#7a9a5e', '#a39a55']) });
   }
+  for (const o of site.obstacles) {
+    if (o.kind !== 'rock') continue;
+    const count = 5 + Math.floor(random() * 4);
+    for (let k = 0; k < count; k++) {
+      const a = (k / count) * TAU + random.range(-0.3, 0.3);
+      const d = o.radius + random.range(0.03, 0.22);
+      tufts.push({ x: o.x + Math.cos(a) * d, z: o.z + Math.sin(a) * d, h: random.range(0.1, 0.2), c: random.pick(['#6f8f5a', '#86a05e', '#7a9a5e']) });
+    }
+  }
   const tuftMat = toonMaterial({ gradient, rim, side: THREE.DoubleSide });
   const tuftMesh = new THREE.InstancedMesh(tuftGeo, tuftMat, tufts.length);
   tufts.forEach((t, i) => {
@@ -470,8 +489,8 @@ function buildScatter({ root, layout, site, solids, gradient, rim, random }) {
     g.computeVertexNormals();
     const colors = [];
     const n = g.attributes.normal;
-    const low = new THREE.Color('#596078');
-    const top = new THREE.Color('#8e97ab');
+    const low = new THREE.Color('#727c96').multiplyScalar(0.9);
+    const top = new THREE.Color('#8d97ab').multiplyScalar(0.9);
     for (let i = 0; i < n.count; i++) {
       tmpColor.copy(low).lerp(top, clamp(n.getY(i) * 0.9 + 0.1));
       colors.push(tmpColor.r, tmpColor.g, tmpColor.b);
@@ -479,42 +498,113 @@ function buildScatter({ root, layout, site, solids, gradient, rim, random }) {
     g.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
     return g;
   }
-  function boulderGeometry(seedValue) {
+  // Obstacle rock: a small faceted skin (6-7 point footprint, a mid ring at
+  // 55 percent pushed out, a cap ring inset 30 percent, all jittered) plus a
+  // leaning shard and a chip, one crack strip and one moss strip. Normalised
+  // to radius 1 and height 1; cliff colours with a darker underside.
+  function slabCluster(seedValue) {
     const r = rng(seedValue);
-    const g = flat(new THREE.IcosahedronGeometry(1, 1));
-    const p = g.attributes.position;
-    const map = new Map();
-    for (let i = 0; i < p.count; i++) {
-      const key = `${p.getX(i).toFixed(3)},${p.getY(i).toFixed(3)},${p.getZ(i).toFixed(3)}`;
-      if (!map.has(key)) map.set(key, r.range(0.82, 1.12));
-      const k = map.get(key);
-      const y = Math.min(0.72, Math.max(-0.15, p.getY(i) * k));
-      p.setXYZ(i, p.getX(i) * k, y, p.getZ(i) * k * 0.92);
-    }
-    g.computeVertexNormals();
-    const colors = [];
-    const n = g.attributes.normal;
-    const low = new THREE.Color('#5a6279');
+    const pos = [];
+    const col = [];
+    const body = new THREE.Color('#727c96');
     const top = new THREE.Color('#8d97ab');
-    const moss = new THREE.Color('#6f8a3c');
-    for (let i = 0; i < n.count; i += 3) {
-      const ny = (n.getY(i) + n.getY(i + 1) + n.getY(i + 2)) / 3;
-      tmpColor.copy(low).lerp(top, clamp(ny * 0.9 + 0.15));
-      if (ny > 0.85 && r() < 0.55) tmpColor.copy(moss);
-      for (let k = 0; k < 3; k++) colors.push(tmpColor.r, tmpColor.g, tmpColor.b);
-    }
-    g.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    const ink = new THREE.Color('#151522');
+    const mossC = new THREE.Color('#748c3e');
+    const tri = (a, b, c, color, hint) => {
+      const ux = b[0] - a[0]; const uy = b[1] - a[1]; const uz = b[2] - a[2];
+      const vx = c[0] - a[0]; const vy = c[1] - a[1]; const vz = c[2] - a[2];
+      const nx = uy * vz - uz * vy; const ny = uz * vx - ux * vz; const nz = ux * vy - uy * vx;
+      if (nx * hint[0] + ny * hint[1] + nz * hint[2] < 0) [b, c] = [c, b];
+      pos.push(...a, ...b, ...c);
+      for (let k = 0; k < 3; k++) col.push(color.r, color.g, color.b);
+      return Math.abs(ny) / (Math.hypot(nx, ny, nz) || 1);
+    };
+    const quadR = (a, b, c, d, color, hint) => {
+      if (r() < 0.5) { tri(a, b, c, color, hint); tri(a, c, d, color, hint); } else { tri(a, b, d, color, hint); tri(b, c, d, color, hint); }
+    };
+    const rock = (cx, cz, radius, height, lean, sides) => {
+      const rot = r() * TAU;
+      const j = () => r.range(0.88, 1.12);
+      const base = []; const mid = []; const cap = [];
+      // Flat slanted cap plane (one shared tilt) over a low, wide shoulder.
+      const tx = r.range(-0.1, 0.1); const tz = r.range(-0.1, 0.1);
+      const plane = (x, z) => height + tx * (x - cx) + tz * (z - cz);
+      for (let k = 0; k < sides; k++) {
+        const a = rot + (k / sides) * TAU + r.range(-0.12, 0.12);
+        const ca = Math.cos(a); const sa = Math.sin(a);
+        base.push([cx + ca * radius * j(), -0.05, cz + sa * radius * j()]);
+        mid.push([cx + ca * radius * 1.12 * j() + lean[0] * 0.4, height * 0.4 * j(), cz + sa * radius * 1.12 * j() + lean[1] * 0.4]);
+        const px = cx + ca * radius * 0.55 * j() + lean[0];
+        const pz = cz + sa * radius * 0.55 * j() + lean[1];
+        cap.push([px, plane(px, pz), pz]);
+      }
+      const centre = [cx + lean[0], plane(cx + lean[0], cz + lean[1]), cz + lean[1]];
+      const rimC = top.clone().multiplyScalar(1.3);
+      for (let k = 0; k < sides; k++) {
+        const k2 = (k + 1) % sides;
+        const ang = rot + ((k + 0.5) / sides) * TAU;
+        const hint = [Math.cos(ang), 0.2, Math.sin(ang)];
+        quadR(base[k], base[k2], mid[k2], mid[k], body.clone().multiplyScalar(0.82 * r.range(0.88, 1.12)), hint);
+        quadR(mid[k], mid[k2], cap[k2], cap[k], body.clone().multiplyScalar(r.range(0.88, 1.12)), [hint[0], 0.6, hint[2]]);
+        tri(centre, cap[k], cap[k2], top.clone().multiplyScalar(r.range(0.88, 1.12)), [0, 1, 0]);
+        // Light rim along the cap edge.
+        const ia = cap[k].map((v, i) => v + (centre[i] - v) * 0.16);
+        const ib = cap[k2].map((v, i) => v + (centre[i] - v) * 0.16);
+        const lift = p3 => [p3[0], p3[1] + 0.012, p3[2]];
+        tri(lift(cap[k]), lift(cap[k2]), lift(ib), rimC, [0, 1, 0]);
+        tri(lift(cap[k]), lift(ib), lift(ia), rimC, [0, 1, 0]);
+      }
+      return { base, mid, cap, centre, rot, sides };
+    };
+    const main = rock(0, 0, 0.74, 1, [r.range(-0.06, 0.06), r.range(-0.06, 0.06)], r() < 0.5 ? 5 : 6);
+    const sa = r() * TAU;
+    rock(Math.cos(sa) * 0.62, Math.sin(sa) * 0.62, 0.32, 0.6, [Math.cos(sa) * 0.14, Math.sin(sa) * 0.14], 5);
+    const sb = sa + r.range(0.7, 1.2);
+    rock(Math.cos(sb) * 0.78, Math.sin(sb) * 0.78, 0.18, 0.3, [0, 0], 5);
+    // One crack strip down a face and one moss strip along a cap edge.
+    const k = Math.floor(r() * main.sides);
+    const a0 = main.cap[k]; const a1 = main.mid[k]; const a2 = main.base[k];
+    const strip = (p, q, w, color, lift, out) => {
+      const ex = q[0] - p[0]; const ez = q[2] - p[2];
+      const l = Math.hypot(ex, ez) || 1;
+      const px = -ez / l * w; const pz = ex / l * w;
+      const o = [out[0] * lift, lift * 0.5, out[1] * lift];
+      const P = (v, sgn) => [v[0] + px * sgn + o[0], v[1] + o[1], v[2] + pz * sgn + o[2]];
+      tri(P(p, -1), P(p, 1), P(q, 1), color, [out[0], 0.5, out[1]]);
+      tri(P(p, -1), P(q, 1), P(q, -1), color, [out[0], 0.5, out[1]]);
+    };
+    const outK = [Math.cos(main.rot + (k / main.sides) * TAU), Math.sin(main.rot + (k / main.sides) * TAU)];
+    const cw = 0.03;
+    const crack = (p, q) => {
+      const tx = q[0] - p[0]; const tz = q[2] - p[2];
+      const side = [-outK[1], outK[0]];
+      const P = (v, sgn) => [v[0] + side[0] * cw * sgn + outK[0] * 0.012, v[1], v[2] + side[1] * cw * sgn + outK[1] * 0.012];
+      tri(P(p, -1), P(p, 1), P(q, 1), ink, [outK[0], 0, outK[1]]);
+      tri(P(p, -1), P(q, 1), P(q, -1), ink, [outK[0], 0, outK[1]]);
+      return tx + tz;
+    };
+    crack(a0, a1);
+    crack(a1, a2);
+    const m = (k + 2) % main.sides;
+    strip(main.cap[m], main.cap[(m + 1) % main.sides], 0.06, mossC, 0.02, [0, 0]);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    g.computeVertexNormals();
     return g;
   }
 
   const stones = [];
   guard = 0;
-  while (stones.length < 64 && guard++ < 4000) {
+  while (stones.length < 28 && guard++ < 6000) {
     const x = random.range(-10, 9);
     const z = random.range(-6.8, 9);
     if (solids(x, z, -0.25) || site.onObstacle(x, z, 0.25)) continue;
     const rd = site.roadDistance(x, z);
     if (rd.d < rd.w * 0.55) continue;
+    const nearFeature = site.cliffEdgeDistance(x, z) < 0.8 || Math.abs(rd.d - rd.w * 0.5) < 0.8
+      || site.obstacles.some(o => o.kind === 'rock' && Math.hypot(x - o.x, z - o.z) < o.radius + 0.8);
+    if (!nearFeature && random() < 0.7) continue;
     const walk = site.nearWalkable(x, z, 0);
     const size = walk ? random.range(0.15, 0.4) : random.range(0.2, 0.6);
     const h = walk ? Math.min(0.14, size * 0.45) : size * 0.6;
@@ -536,7 +626,7 @@ function buildScatter({ root, layout, site, solids, gradient, rim, random }) {
   const stoneGeo = stoneGeometry(911);
   const stoneMat = toonMaterial({ gradient, rim, rimStrength: 0.5 });
   const stoneMesh = new THREE.InstancedMesh(stoneGeo, stoneMat, stones.length);
-  const stoneHull = new THREE.InstancedMesh(buildHull(stoneGeo, 0.06), ink, stones.length);
+  const stoneHull = new THREE.InstancedMesh(buildHull(stoneGeo, 0.03), ink, stones.length);
   stones.forEach((s, i) => {
     dummy.position.set(s.x, 0, s.z);
     dummy.rotation.set(0, random() * TAU, 0);
@@ -551,32 +641,32 @@ function buildScatter({ root, layout, site, solids, gradient, rim, random }) {
   stoneMesh.receiveShadow = true;
   root.add(stoneMesh, stoneHull);
 
-  // Layout obstacle rocks: solid faceted boulders whose footprint matches radius.
+  // Layout obstacle rocks: slab clusters (three seeded variants) matching radius.
   if (boulders.length) {
-    const boulderGeo = boulderGeometry(1777);
-    boulderGeo.computeBoundingBox();
-    const bb = boulderGeo.boundingBox;
-    const footprint = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z) / 2;
-    const boulderMesh = new THREE.InstancedMesh(boulderGeo, stoneMat, boulders.length);
-    const boulderHull = new THREE.InstancedMesh(buildHull(boulderGeo, 0.035), ink, boulders.length);
-    boulders.forEach((b, i) => {
-      dummy.position.set(b.x, 0, b.z);
-      dummy.rotation.set(0, b.yaw, 0);
-      const k = b.r / footprint;
-      dummy.scale.set(k, b.h / bb.max.y, k);
-      dummy.updateMatrix();
-      boulderMesh.setMatrixAt(i, dummy.matrix);
-      boulderHull.setMatrixAt(i, dummy.matrix);
-      tmpColor.setScalar(random.range(0.95, 1.08));
-      boulderMesh.setColorAt(i, tmpColor);
+    const variants = [slabCluster(1777), slabCluster(2833), slabCluster(4241)];
+    variants.forEach((geo, v) => {
+      const list = boulders.filter((_, i) => i % 3 === v);
+      if (!list.length) { geo.dispose(); return; }
+      const mesh = new THREE.InstancedMesh(geo, stoneMat, list.length);
+      const hull = new THREE.InstancedMesh(buildHull(geo, 0.035), ink, list.length);
+      list.forEach((b, i) => {
+        dummy.position.set(b.x, 0, b.z);
+        dummy.rotation.set(0, b.yaw, 0);
+        dummy.scale.set(b.r * random.range(1.0, 1.12), Math.min(b.h, 0.55), b.r * random.range(0.75, 0.9));
+        dummy.updateMatrix();
+        mesh.setMatrixAt(i, dummy.matrix);
+        hull.setMatrixAt(i, dummy.matrix);
+        tmpColor.setScalar(random.range(0.95, 1.06));
+        mesh.setColorAt(i, tmpColor);
+      });
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      root.add(mesh, hull);
     });
-    boulderMesh.castShadow = true;
-    boulderMesh.receiveShadow = true;
-    root.add(boulderMesh, boulderHull);
   }
 
-  const pebbles = new THREE.InstancedMesh(stoneGeometry(313), stoneMat, 150);
-  for (let i = 0; i < 150; i++) {
+  const pebbles = new THREE.InstancedMesh(stoneGeometry(313), stoneMat, 90);
+  for (let i = 0; i < 90; i++) {
     let x; let z; let tries = 0;
     do { x = random.range(-9.5, 8.5); z = random.range(-6.5, 9); tries++; } while (tries < 20 && (solids(x, z, 0) || site.onObstacle(x, z, 0.05)));
     dummy.position.set(x, 0, z);
@@ -639,4 +729,5 @@ function buildScatter({ root, layout, site, solids, gradient, rim, random }) {
   });
   fernMesh.count = ferns.length;
   root.add(fernMesh);
+  return { stoneMat };
 }

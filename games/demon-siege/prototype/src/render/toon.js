@@ -87,6 +87,7 @@ export function toonMaterial({
     uTint: { value: new THREE.Color(0, 0, 0) },
     uTintAmt: { value: 0 },
     uGlowGain: { value: 1 },
+    uLitTint: { value: new THREE.Color(1, 1, 1) },
   };
   material.userData.u = u;
   material.onBeforeCompile = shader => {
@@ -99,10 +100,12 @@ export function toonMaterial({
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>
 uniform vec3 uRimColor; uniform vec3 uRimDir; uniform float uRimStrength; uniform float uRimEdge; uniform float uLift;
-uniform vec3 uFlash; uniform float uFlashAmt; uniform vec3 uTint; uniform float uTintAmt; uniform float uGlowGain;
+uniform vec3 uFlash; uniform float uFlashAmt; uniform vec3 uTint; uniform float uTintAmt; uniform float uGlowGain; uniform vec3 uLitTint;
 ${glow ? 'varying float vGlow;' : ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
 diffuseColor.rgb = mix(diffuseColor.rgb, uTint, uTintAmt);`)
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+reflectedLight.directDiffuse *= uLitTint;`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 totalEmissiveRadiance += diffuseColor.rgb * uLift;`)
       .replace('#include <opaque_fragment>', `{

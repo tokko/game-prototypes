@@ -3,12 +3,15 @@
 // crouch with event-cued strikes, hurt, death roll and husk.
 import * as THREE from 'three';
 import { toonMaterial, TAU, clamp, lerp, smoothstep, easeOut, dampAngle } from '../toon.js';
-import { part, rigGroup, limb, sphere, oct, cone, createChannels } from './rig.js';
+import { part, rigGroup, limb, sphere, cone, createChannels } from './rig.js';
 
 const HIDE = new THREE.Color('#c2473f');
 const BELLY = new THREE.Color('#9a6a66');
 const DAPPLE = new THREE.Color('#7a2a2e');
-const PLATE = '#5f5b68';
+const PLATE = '#4a4654';
+const PLATE_LIGHT = '#625e6e';
+const PLATE_DARK = '#3b3845';
+const RIB = '#a83c37';
 const PLATE_EDGE = '#8a8790';
 const SPINE = '#3a2226';
 const MOUTH = '#2a0d12';
@@ -31,103 +34,110 @@ export function createBeast({ gradient, rim, ink, glowTex, seed }) {
   const body = new THREE.Group();
   body.position.set(...BODY);
   roll.add(body);
-  const material = toonMaterial({ gradient, rim, rimStrength: 1, glow: true });
+  const material = toonMaterial({ gradient, rim, rimStrength: 0.75, rimEdge: 0.68, glow: true });
   const W = 0.022;
 
   // --- torso ---------------------------------------------------------------
   const torso = rigGroup(body, BODY, BODY, [
     part(torsoGeometry(seed), undefined),
+    ...ribStrokes(1), ...ribStrokes(-1),
     ...plateParts(1), ...plateParts(-1),
     ...spineParts(),
     ...fissureParts(1), ...fissureParts(-1),
   ], material, ink, W, 'torso');
 
-  // --- head and jaw -----------------------------------------------------------
+  // --- head and jaw (painted proportions, rounded forms, scaled 1.28) -------------
   const NECK = [0, 0.88, 0.44];
-  const skull = new THREE.BoxGeometry(0.3, 0.24, 0.3);
-  taper(skull, z => (z > 0 ? 0.88 : 1), (y, z) => (y > 0 && z > 0 ? -0.05 : 0));
-  skull.translate(0, 0.76, 0.69);
-  const muzzle = new THREE.BoxGeometry(0.16, 0.12, 0.24);
-  taper(muzzle, z => lerp(1, 0.72, (z + 0.12) / 0.24), (y, z) => (y > 0 ? -0.025 * (z + 0.12) / 0.24 : 0.01));
-  muzzle.translate(0, 0.715, 0.885);
-  const horn = side => {
-    const pts = [[side * 0.09, 0.85, 0.66], [side * 0.15, 0.96, 0.6], [side * 0.19, 1.05, 0.5], [side * 0.19, 1.11, 0.39], [side * 0.15, 1.15, 0.44]];
-    const radii = [0.055, 0.042, 0.03, 0.02, 0.012];
-    const out = [];
-    for (let k = 0; k < 4; k++) {
-      const c = new THREE.Color('#6a4a3c').lerp(new THREE.Color('#c8a187'), k / 3);
-      out.push(part(limb(pts[k], pts[k + 1], radii[k], radii[k + 1], 6), c, { flat: true }));
-    }
-    return out;
+  const HP = [0, 0.8, 0.76];
+  const HS = 1.28;
+  const hs = g => g.translate(-HP[0], -HP[1], -HP[2]).scale(HS, HS, HS).translate(...HP);
+  const hpt = q => [HP[0] + (q[0] - HP[0]) * HS, HP[1] + (q[1] - HP[1]) * HS, HP[2] + (q[2] - HP[2]) * HS];
+  const ell = (at, r, rot = null) => {
+    const g = new THREE.SphereGeometry(1, 14, 10);
+    g.scale(...r);
+    if (rot) g.rotateX(rot[0]).rotateY(rot[1]);
+    return g.translate(...at);
   };
-  const head = rigGroup(body, NECK, BODY, [
-    part(limb([0, 0.9, 0.38], [0, 0.78, 0.66], 0.18, 0.13, 10), HIDE),
-    part(skull, HIDE, { flat: true }),
-    part(muzzle, HIDE, { flat: true }),
-    part(new THREE.BoxGeometry(0.12, 0.04, 0.2).translate(0, 0.655, 0.86), MOUTH, { outline: false }),
-    part(new THREE.BoxGeometry(0.07, 0.015, 0.05).translate(0, 0.66, 0.79), FISSURE_EDGE, { glow: true }),
-    ...horn(1), ...horn(-1),
-    part(cone(0.045, 0.16, [0.11, 0.85, 0.62], [0.45, 0.55, -0.75], 3), HIDE, { flat: true }),
-    part(cone(0.045, 0.16, [-0.11, 0.85, 0.62], [-0.45, 0.55, -0.75], 3), HIDE, { flat: true }),
-    part(oct(0.045, [0.085, 0.785, 0.835], [1, 0.45, 0.35], [0, 0, -0.45]), EYE, { glow: true }),
-    part(oct(0.045, [-0.085, 0.785, 0.835], [1, 0.45, 0.35], [0, 0, 0.45]), EYE, { glow: true }),
-    part(new THREE.BoxGeometry(0.2, 0.025, 0.07).translate(0, 0.825, 0.81).rotateX(0), SPINE, { flat: true }),
-    ...[-0.055, -0.02, 0.02, 0.055].map((x, k) => part(cone(0.014, 0.065, [x, 0.665, k % 3 === 0 ? 0.93 : 0.97], [0, -1, 0.1], 4), FANG, { outline: false })),
-    part(zigzag(1), FISSURE, { glow: true }),
-    part(zigzag(-1), FISSURE, { glow: true }),
-    ...headSpines(),
-  ], material, ink, W, 'head');
-  const JAW = [0, 0.67, 0.74];
-  const jawGeo = new THREE.BoxGeometry(0.13, 0.05, 0.27);
-  taper(jawGeo, z => lerp(1, 0.7, (z + 0.135) / 0.27), () => 0);
-  jawGeo.translate(0, 0.64, 0.87);
-  const jaw = rigGroup(head, JAW, NECK, [
-    part(jawGeo, HIDE, { flat: true }),
-    part(cone(0.013, 0.055, [0.035, 0.66, 0.97], [0, 1, 0.1], 4), FANG, { outline: false }),
-    part(cone(0.013, 0.055, [-0.035, 0.66, 0.97], [0, 1, 0.1], 4), FANG, { outline: false }),
-  ], material, ink, W, 'jaw');
+  const headParts = [
+    part(loft([[0, 0.9, 0.38], [0, 0.85, 0.6], [0, 0.8, 0.8]], [[0.19, 0.21], [0.17, 0.185], [0.15, 0.15]], 12), HIDE),
+    part(ell([0, 0.94, 0.5], [0.13, 0.11, 0.17]), HIDE),
+    part(hs(ell([0, 0.8, 0.9], [0.128, 0.118, 0.165])), HIDE),
+    part(hs(ell([0, 0.856, 1.0], [0.104, 0.038, 0.075])), '#a83a36'),
+    part(hs(ell([0.085, 0.755, 0.93], [0.075, 0.085, 0.11])), HIDE),
+    part(hs(ell([-0.085, 0.755, 0.93], [0.075, 0.085, 0.11])), HIDE),
+    part(hs(loft([[0, 0.79, 1.0], [0, 0.768, 1.14], [0, 0.752, 1.27]], [[0.098, 0.086], [0.078, 0.066], [0.056, 0.046]], 12)), HIDE),
+    part(hs(ell([0, 0.715, 1.1], [0.062, 0.034, 0.15])), MOUTH, { outline: false }),
+  ];
+  for (const side of [1, -1]) {
+    headParts.push(
+      part(hs(ell([side * 0.09, 0.812, 1.04], [0.03, 0.024, 0.048], [-0.2, side * 0.35])), MOUTH, { outline: false }),
+      part(hs(ell([side * 0.106, 0.812, 1.05], [0.024, 0.016, 0.04], [-0.2, side * 0.35])), EYE, { glow: true }),
+      part(hs(loft([[side * 0.105, 0.87, 0.84], [side * 0.15, 0.91, 0.76], [side * 0.185, 0.95, 0.66]], [0.035, 0.022, 0.004], 5)), HIDE, { flat: true }),
+      part(hs(loft([[side * 0.08, 0.9, 0.88], [side * 0.165, 1.03, 0.8], [side * 0.215, 1.17, 0.74], [side * 0.215, 1.29, 0.79], [side * 0.18, 1.37, 0.93]],
+        [0.058, 0.047, 0.034, 0.02, 0.005], 6, ['#6a4a3c', '#9a755f', '#c8a187', '#c8a187', '#d8b597'])), undefined, { flat: true }),
+      part(hs(loft([[side * 0.046, 0.735, 1.225], [side * 0.048, 0.65, 1.235]], [0.018, 0.003], 5)), FANG, { outline: false }),
+      part(hs(loft([[side * 0.07, 0.745, 0.98], [side * 0.066, 0.725, 1.04], [side * 0.058, 0.74, 1.1]], [0.008, 0.008, 0.006], 4)), FISSURE, { glow: true }),
+    );
+    for (const [k, zt] of [1.16, 1.11, 1.06].entries()) {
+      headParts.push(part(hs(loft([[side * (0.058 + 0.006 * k), 0.735, zt], [side * (0.06 + 0.006 * k), 0.69, zt]], [0.012, 0.003], 4)), FANG, { outline: false }));
+    }
+  }
+  const head = rigGroup(body, NECK, BODY, headParts, material, ink, W, 'head');
+  const JAW = hpt([0, 0.74, 0.96]);
+  const jawParts = [part(hs(loft([[0, 0.715, 0.97], [0, 0.7, 1.11], [0, 0.695, 1.24]], [[0.085, 0.048], [0.066, 0.038], [0.046, 0.03]], 10)), HIDE)];
+  for (const side of [1, -1]) {
+    jawParts.push(part(hs(loft([[side * 0.038, 0.71, 1.2], [side * 0.04, 0.78, 1.21]], [0.015, 0.003], 5)), FANG, { outline: false }));
+    for (const zt of [1.13, 1.07]) jawParts.push(part(hs(loft([[side * 0.052, 0.715, zt], [side * 0.054, 0.752, zt]], [0.01, 0.003], 4)), FANG, { outline: false }));
+  }
+  const jaw = rigGroup(head, JAW, NECK, jawParts, material, ink, W, 'jaw');
   const eyeHalos = [];
   for (const side of [1, -1]) {
     const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xe5710a, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.9 }));
     halo.material.toneMapped = false;
-    halo.scale.setScalar(0.17);
-    halo.position.set(side * 0.09 - NECK[0], 0.785 - NECK[1], 0.86 - NECK[2]);
+    halo.scale.setScalar(0.24);
+    const e = hpt([side * 0.106, 0.812, 1.05]);
+    halo.position.set(e[0] - NECK[0], e[1] - NECK[1], e[2] + 0.03 - NECK[2]);
     halo.renderOrder = 12;
     head.add(halo);
     eyeHalos.push(halo);
   }
+  const NOSE = hpt([0, 0.75, 1.28]);
 
-  // --- legs ------------------------------------------------------------------
+  // --- legs: muscled shoulder and haunch masses, bent hock, big paws -------------
   function frontLeg(side) {
-    const S = [side * 0.24, 0.74, 0.3];
-    const E = [side * 0.25, 0.39, 0.25];
-    const Wr = [side * 0.25, 0.07, 0.31];
+    const S = [side * 0.25, 0.72, 0.32];
+    const E = [side * 0.26, 0.44, 0.24];
+    const Wr = [side * 0.26, 0.15, 0.3];
+    const P = [side * 0.26, 0.06, 0.34];
     const upper = rigGroup(body, S, BODY, [
-      part(limb(S, E, 0.1, 0.075, 8), HIDE),
-      part(sphere(0.12, [side * 0.22, 0.72, 0.3], [0.8, 1.1, 1]), HIDE),
+      part(loft([S, E], [0.13, 0.098], 10), HIDE),
+      part(ell([S[0] - side * 0.01, S[1] + 0.02, S[2]], [0.105, 0.16, 0.135]), HIDE),
+      part(ell([S[0] + side * 0.02, S[1] - 0.12, S[2] - 0.04], [0.07, 0.12, 0.08]), RIB),
     ], material, ink, W, 'frontUpper');
     const lower = rigGroup(upper, E, S, [
-      part(limb(E, Wr, 0.07, 0.05, 7), HIDE),
-      part(sphere(0.07, E), HIDE),
-      ...pawParts(Wr, side, 0.06),
+      part(loft([E, Wr, P], [0.095, 0.075, 0.07], 9, [HIDE, '#a63a3a', '#8c2e33']), undefined),
+      part(sphere(0.09, E), HIDE),
+      ...pawParts(P, side),
     ], material, ink, W, 'frontLower');
     return { upper, lower };
   }
   function hindLeg(side) {
-    const H = [side * 0.19, 0.74, -0.62];
-    const K = [side * 0.2, 0.44, -0.5];
-    const Hk = [side * 0.2, 0.21, -0.79];
-    const P = [side * 0.2, 0.07, -0.73];
+    const H = [side * 0.2, 0.76, -0.6];
+    const K = [side * 0.22, 0.5, -0.42];
+    const Hk = [side * 0.22, 0.27, -0.76];
+    const P = [side * 0.22, 0.06, -0.69];
     const thigh = rigGroup(body, H, BODY, [
-      part(limb(H, K, 0.13, 0.085, 8), HIDE),
-      part(sphere(0.15, [side * 0.17, 0.76, -0.6], [0.8, 1.05, 1.1]), DAPPLE),
+      part(loft([H, K], [0.15, 0.105], 10), HIDE),
+      part(ell([H[0] - side * 0.02, H[1], H[2] + 0.02], [0.115, 0.18, 0.2]), HIDE),
+      ...[[0.06, -0.04], [-0.05, 0.06], [0.0, 0.1], [-0.08, -0.06]].map(([dy, dz]) => part(ell([H[0] + side * 0.085, H[1] + dy, H[2] + 0.02 + dz], [0.04, 0.035, 0.05]), DAPPLE, { outline: false })),
+      part(ell([H[0] + side * 0.015, H[1] - 0.1, H[2] + 0.1], [0.08, 0.13, 0.1]), HIDE),
     ], material, ink, W, 'hindThigh');
     const shank = rigGroup(thigh, K, H, [
-      part(limb(K, Hk, 0.075, 0.05, 7), HIDE),
-      part(sphere(0.075, K), HIDE),
-      part(limb(Hk, P, 0.05, 0.045, 6), HIDE),
-      part(sphere(0.05, Hk), HIDE),
-      ...pawParts(P, side, 0.05),
+      part(loft([K, Hk], [0.098, 0.068], 9, [HIDE, '#a63a3a']), undefined),
+      part(sphere(0.098, K), HIDE),
+      part(loft([Hk, P], [0.068, 0.062], 8, ['#a63a3a', '#8c2e33']), undefined),
+      part(sphere(0.068, Hk), HIDE),
+      ...pawParts(P, side),
     ], material, ink, W, 'hindShank');
     return { thigh, shank };
   }
@@ -179,10 +189,10 @@ export function createBeast({ gradient, rim, ink, glowTex, seed }) {
     t.bodyRX = run ? 0.07 * Math.sin(gait) : 0;
     t.bodyRZ = run ? 0 : 0.03 * Math.sin(clock * 0.5);
     t.bodyZ = 0;
-    t.headRX = run ? -0.05 + 0.05 * Math.sin(gait * 2) : 0.05 + 0.04 * Math.sin(clock * 0.9);
+    t.headRX = run ? 0.16 + 0.05 * Math.sin(gait * 2) : 0.26 + 0.04 * Math.sin(clock * 0.9);
     t.headRY = run ? 0 : 0.12 * Math.sin(clock * 0.7);
     t.headZ = run ? 0.05 * Math.sin(gait * 2 + 0.6) : 0;
-    t.jaw = run ? 0.12 : 0.06 + 0.04 * Math.max(0, Math.sin(clock * 1.3));
+    t.jaw = run ? 0.38 : 0.35 + 0.05 * Math.max(0, Math.sin(clock * 1.3));
     const fA = 0.6;
     t.flU = run ? -fA * s(0) : 0.02; t.flL = run ? 0.15 + 0.9 * Math.max(0, c(0)) : 0.02;
     t.frU = run ? -fA * s(off) : -0.02; t.frL = run ? 0.15 + 0.9 * Math.max(0, c(off)) : 0.02;
@@ -295,7 +305,7 @@ export function createBeast({ gradient, rim, ink, glowTex, seed }) {
     material,
     update,
     strike() { if (deadT < 0) strikeT = 0; },
-    muzzle(out = new THREE.Vector3()) { return head.localToWorld(out.set(0, 0.68 - NECK[1], 0.98 - NECK[2])); },
+    muzzle(out = new THREE.Vector3()) { return head.localToWorld(out.set(NOSE[0] - NECK[0], NOSE[1] - 0.03 - NECK[1], NOSE[2] - NECK[2])); },
     kill() { if (deadT < 0) deadT = 0; },
     flinch() { hurtT = 0; hurtSide = Math.random() < 0.5 ? -1 : 1; flash = 1; },
     get dead() { return deadT >= 0; },
@@ -306,19 +316,8 @@ export function createBeast({ gradient, rim, ink, glowTex, seed }) {
 
 // --- builders --------------------------------------------------------------
 
-function taper(geometry, widthAt, yShift) {
-  const p = geometry.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    const z = p.getZ(i);
-    const y = p.getY(i);
-    p.setX(i, p.getX(i) * widthAt(z));
-    p.setY(i, y * (y > 0 ? 1 : 1) + yShift(y, z));
-  }
-  geometry.computeVertexNormals();
-}
-
 function torsoGeometry(seed) {
-  const prof = [[0.58, 0.12], [0.55, 0.18], [0.4, 0.29], [0.22, 0.33], [-0.05, 0.27], [-0.32, 0.19], [-0.55, 0.22], [-0.75, 0.2], [-0.9, 0.09], [-0.95, 0.02]];
+  const prof = [[0.58, 0.12], [0.55, 0.18], [0.4, 0.3], [0.22, 0.36], [-0.05, 0.27], [-0.32, 0.16], [-0.55, 0.22], [-0.75, 0.2], [-0.9, 0.09], [-0.95, 0.02]];
   const N = 12;
   const pos = [];
   const col = [];
@@ -334,7 +333,8 @@ function torsoGeometry(seed) {
       const cosA = Math.cos(a);
       pos.push(Math.sin(a) * r * 0.8, cy + cosA * r, z);
       tmp.copy(HIDE);
-      if (cosA < -0.35) tmp.lerp(BELLY, smoothstep(-0.35, -0.8, cosA));
+      if (cosA < -0.42) tmp.copy(BELLY);
+      else if (cosA < -0.25) tmp.lerp(BELLY, 0.5);
       if (z < -0.3 && cosA > -0.3 && rand() < 0.45) tmp.lerp(DAPPLE, 0.7);
       if (z > -0.1 && z < 0.4 && cosA > 0.6) tmp.multiplyScalar(0.92);
       col.push(tmp.r, tmp.g, tmp.b);
@@ -364,28 +364,151 @@ function torsoGeometry(seed) {
   return g;
 }
 
-// Curved, faceted shoulder shell with an edge rim and two rear lamellae.
-function plateParts(side) {
-  const shell = (rx, ry, rz, at, tilt, lift = 0) => {
-    const g = new THREE.SphereGeometry(1, 10, 3, 0, Math.PI * 2, 0, Math.PI * 0.42);
-    g.scale(rx, ry, rz);
-    // Cap axis +Y -> outward and slightly up over the shoulder.
-    g.rotateZ(-side * (Math.PI / 2 - tilt));
-    g.translate(at[0], at[1] + lift, at[2]);
-    return g;
+// Tube through points with elliptical (or round) radii and smooth normals.
+function loft(points, radii, sides = 8, colors = null) {
+  const P = points.map(p => new THREE.Vector3(...p));
+  const pos = [];
+  const col = [];
+  const idx = [];
+  const up = new THREE.Vector3(0, 1, 0);
+  const tmpC = new THREE.Color();
+  for (let i = 0; i < P.length; i++) {
+    const T = P[Math.min(P.length - 1, i + 1)].clone().sub(P[Math.max(0, i - 1)]).normalize();
+    let S = new THREE.Vector3().crossVectors(T, up);
+    if (S.lengthSq() < 1e-6) S = new THREE.Vector3(1, 0, 0);
+    S.normalize();
+    const U = new THREE.Vector3().crossVectors(S, T).normalize();
+    const r = radii[i];
+    const rx = Array.isArray(r) ? r[0] : r;
+    const ry = Array.isArray(r) ? r[1] : r;
+    if (colors) tmpC.set(colors[Math.min(colors.length - 1, i)]);
+    for (let k = 0; k < sides; k++) {
+      const a = (k / sides) * Math.PI * 2;
+      const v = P[i].clone().addScaledVector(S, Math.cos(a) * rx).addScaledVector(U, Math.sin(a) * ry);
+      pos.push(v.x, v.y, v.z);
+      if (colors) col.push(tmpC.r, tmpC.g, tmpC.b);
+    }
+  }
+  for (let i = 0; i < P.length - 1; i++) {
+    for (let k = 0; k < sides; k++) {
+      const a = i * sides + k; const b = i * sides + ((k + 1) % sides);
+      const c = (i + 1) * sides + k; const d = (i + 1) * sides + ((k + 1) % sides);
+      idx.push(a, b, c, b, d, c);
+    }
+  }
+  // End caps.
+  for (const [ring, centre, flip] of [[0, P[0], true], [P.length - 1, P[P.length - 1], false]]) {
+    const ci = pos.length / 3;
+    pos.push(centre.x, centre.y, centre.z);
+    if (colors) col.push(tmpC.r, tmpC.g, tmpC.b);
+    for (let k = 0; k < sides; k++) {
+      const a = ring * sides + k; const b = ring * sides + ((k + 1) % sides);
+      if (flip) idx.push(ci, b, a); else idx.push(ci, a, b);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  if (colors) g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  // Fix winding if the tube came out inside-out (check one side vertex).
+  const n = g.attributes.normal;
+  const v0 = new THREE.Vector3().fromBufferAttribute(g.attributes.position, 0);
+  const nv = new THREE.Vector3().fromBufferAttribute(n, 0);
+  if (nv.dot(v0.sub(P[0])) < 0) {
+    for (let i = 0; i < idx.length; i += 3) [idx[i + 1], idx[i + 2]] = [idx[i + 2], idx[i + 1]];
+    g.setIndex(idx);
+    g.computeVertexNormals();
+  }
+  return g;
+}
+
+// Plate laid on an ellipsoid shell that follows the shoulder: the outline
+// polygon (z, y) is triangulated in rings toward its centroid and each point
+// is projected onto the shell's outer side, so the edge stays clean. The
+// outer ring is the bright bevel; inner facets split into a lighter upper
+// facet and a darker trailing facet.
+function shellPlate(side, centre, radii, poly) {
+  const [cx, cy, cz] = centre;
+  const [rx, ry, rz] = radii;
+  const zc = poly.reduce((acc, q) => acc + q[0], 0) / poly.length;
+  const yc = poly.reduce((acc, q) => acc + q[1], 0) / poly.length;
+  const project = (z, y, lift = 0) => {
+    const u = (y - cy) / ry;
+    const w = (z - cz) / rz;
+    const k = Math.sqrt(Math.max(0.02, 1 - u * u - w * w));
+    return [cx + side * (rx * k + lift), y, z];
   };
+  const rings = [1, 0.86, 0.55, 0.22];
+  const ringPts = rings.map((sc, ri) => poly.map(([z, y]) => project(zc + (z - zc) * sc, yc + (y - yc) * sc, ri === 0 ? -0.01 : 0)));
+  const apex = project(zc, yc, 0.01);
+  const pos = [];
+  const col = [];
+  const cBase = new THREE.Color(PLATE); const cLight = new THREE.Color(PLATE_LIGHT);
+  const cDark = new THREE.Color(PLATE_DARK); const cEdge = new THREE.Color(PLATE_EDGE);
+  const outward = [side, 0, 0];
+  const push = (a, b2, c, color) => {
+    const ux = b2[0] - a[0]; const uy = b2[1] - a[1]; const uz = b2[2] - a[2];
+    const vx = c[0] - a[0]; const vy = c[1] - a[1]; const vz = c[2] - a[2];
+    const nx = uy * vz - uz * vy;
+    if (nx * outward[0] < 0) [b2, c] = [c, b2];
+    pos.push(...a, ...b2, ...c);
+    for (let k = 0; k < 3; k++) col.push(color.r, color.g, color.b);
+  };
+  const facetColor = (pts, ring) => {
+    if (ring === 0) return cEdge;
+    const z = pts.reduce((acc, q) => acc + q[2], 0) / pts.length - zc;
+    const y = pts.reduce((acc, q) => acc + q[1], 0) / pts.length - yc;
+    if (z < -0.1 + 0.45 * y) return cDark;
+    if (y > 0.12 - 0.35 * z) return cEdge;
+    return cBase;
+  };
+  const n = poly.length;
+  for (let r = 0; r < rings.length - 1; r++) {
+    for (let i = 0; i < n; i++) {
+      const i2 = (i + 1) % n;
+      const a = ringPts[r][i]; const b2 = ringPts[r][i2]; const c = ringPts[r + 1][i2]; const d = ringPts[r + 1][i];
+      const color = facetColor([a, b2, c, d], r);
+      push(a, b2, c, color);
+      push(a, c, d, color);
+    }
+  }
+  const last = ringPts[rings.length - 1];
+  for (let i = 0; i < n; i++) push(apex, last[i], last[(i + 1) % n], facetColor([apex, last[i], last[(i + 1) % n]], 1));
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  out.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  out.computeVertexNormals();
+  return out;
+}
+
+// Three or four slanted dark strokes between the plate and the haunch: rib shadows.
+function ribStrokes(side) {
+  const out = [];
+  const slant = -Math.atan(0.45);
+  for (const [z, y, r] of [[-0.46, 0.8, 0.17], [-0.53, 0.78, 0.18], [-0.6, 0.79, 0.2], [-0.07, 0.62, 0.25]]) {
+    const g = new THREE.SphereGeometry(1, 8, 6);
+    g.scale(0.012, 0.11, 0.02);
+    g.rotateX(slant);
+    g.translate(side * (r * 0.8 + 0.004), y, z);
+    out.push(part(g, DAPPLE, { outline: false }));
+  }
+  return out;
+}
+
+function plateParts(side) {
   return [
-    part(shell(0.25, 0.1, 0.27, [side * 0.245, 0.86, 0.24], 0.5), PLATE, { flat: true }),
-    part(shell(0.27, 0.07, 0.29, [side * 0.228, 0.86, 0.24], 0.5, -0.012), PLATE_EDGE, { flat: true }),
-    part(shell(0.13, 0.06, 0.16, [side * 0.235, 0.74, 0.02], 0.35), PLATE, { flat: true }),
-    part(shell(0.11, 0.05, 0.13, [side * 0.21, 0.68, -0.1], 0.3), PLATE_EDGE, { flat: true }),
+    part(shellPlate(side, [side * 0.17, 0.8, 0.24], [0.185, 0.36, 0.4],
+      [[0.6, 0.82], [0.5, 1.02], [0.22, 1.065], [-0.07, 1.0], [-0.105, 0.82], [0.0, 0.62], [0.22, 0.53], [0.46, 0.62]]), undefined, { flat: true }),
+    part(shellPlate(side, [side * 0.15, 0.86, -0.02], [0.16, 0.2, 0.22],
+      [[0.16, 0.84], [0.1, 0.975], [-0.06, 0.965], [-0.25, 0.9], [-0.08, 0.78], [0.1, 0.74]]), undefined, { flat: true }),
   ];
 }
 
-function spike(x, y, z, h, rake = 0.09, thick = 0.02) {
+function spike(x, y, z, h, rake = 0.09, thick = 0.02, base = 0.065) {
   const g = new THREE.BufferGeometry();
-  const a = [x, y, z + 0.065];
-  const b = [x, y, z - 0.065];
+  const a = [x, y, z + base];
+  const b = [x, y, z - base];
   const l = [x - thick, y, z];
   const r = [x + thick, y, z];
   const t = [x, y + h, z - rake];
@@ -406,65 +529,59 @@ function spike(x, y, z, h, rake = 0.09, thick = 0.02) {
   return g;
 }
 
+// Mane per the painting: a centre row of raked blades (up to 0.34 tall on a
+// 0.21 base) and two shoulder rows.
 function spineParts() {
   const out = [];
-  const zs = [0.42, 0.3, 0.18, 0.04, -0.1, -0.24, -0.38, -0.52, -0.66];
-  for (const z of zs) {
-    const back = lerp(1.05, 0.98, clamp((0.4 - z) / 1.15));
-    const h = 0.08 + 0.14 * clamp(1 - Math.abs(z - 0.3) / 0.9);
-    out.push(part(spike(0, back - 0.02, z, h), SPINE, { flat: true }));
+  const back = z => lerp(1.05, 0.98, clamp((0.4 - z) / 1.15));
+  for (const [z, h] of [[0.52, 0.2], [0.38, 0.3], [0.24, 0.34], [0.1, 0.3], [-0.04, 0.24], [-0.18, 0.2], [-0.32, 0.17], [-0.46, 0.15], [-0.6, 0.13], [-0.74, 0.1]]) {
+    out.push(part(spike(0, back(z) - 0.03, z, h, 0.12, 0.03, 0.105), SPINE, { flat: true }));
   }
-  for (const z of [0.36, 0.24, 0.12]) {
-    for (const x of [0.09, -0.09]) out.push(part(spike(x, 1.0, z, 0.12, 0.08, 0.016), SPINE, { flat: true }));
+  for (const [z, h] of [[0.45, 0.2], [0.31, 0.26], [0.17, 0.24], [0.03, 0.18]]) {
+    for (const x of [0.1, -0.1]) out.push(part(spike(x, back(z) - 0.03 - 0.025, z, h, 0.12, 0.025, 0.085), SPINE, { flat: true }));
   }
   return out;
 }
 
-function headSpines() {
-  const out = [];
-  const line = [[0.62, 0.9, 0.1], [0.55, 0.97, 0.13], [0.48, 1.03, 0.17]];
-  for (const [z, y, h] of line) out.push(part(spike(0, y, z, h, 0.1), SPINE, { flat: true }));
-  return out;
-}
-
+// Four slanted slits (0.024 wide, 0.012 bright core) behind the plate, each
+// with a raised rib ridge in front so the flank carries contour bands.
 function fissureParts(side) {
   const out = [];
-  [-0.02, -0.12, -0.22, -0.32].forEach((z, k) => {
-    const r = lerp(0.27, 0.19, clamp((-z - 0.05) / 0.27));
-    const x = side * (r * 0.8 + 0.004);
-    const core = new THREE.BoxGeometry(0.012, 0.2 - k * 0.02, 0.026);
-    core.rotateX(0.45);
-    core.translate(x, 0.79 - k * 0.01, z);
-    const edge = new THREE.BoxGeometry(0.008, 0.22 - k * 0.02, 0.05);
-    edge.rotateX(0.45);
-    edge.translate(x - side * 0.003, 0.79 - k * 0.01, z);
-    out.push(part(edge, FISSURE_EDGE, { glow: true }), part(core, FISSURE, { glow: true }));
-  });
+  const prof = [[0.22, 0.36], [-0.05, 0.27], [-0.32, 0.16], [-0.55, 0.22]];
+  const radius = z => {
+    for (let i = 0; i < prof.length - 1; i++) {
+      const [z0, r0] = prof[i]; const [z1, r1] = prof[i + 1];
+      if (z <= z0 && z >= z1) return lerp(r0, r1, (z0 - z) / (z0 - z1));
+    }
+    return 0.2;
+  };
+  const slant = -Math.atan(0.45);
+  for (const sk of [-0.14, -0.22, -0.3, -0.38]) {
+    const x = side * (radius(sk) * 0.8 + 0.006);
+    const edge = new THREE.BoxGeometry(0.008, 0.3, 0.024);
+    edge.rotateX(slant);
+    edge.translate(x, 0.75, sk);
+    const core = new THREE.BoxGeometry(0.01, 0.28, 0.012);
+    core.rotateX(slant);
+    core.translate(x + side * 0.002, 0.75, sk);
+    const ridge = new THREE.SphereGeometry(1, 8, 6);
+    ridge.scale(0.018, 0.15, 0.026);
+    ridge.rotateX(slant);
+    ridge.translate(x - side * 0.004, 0.75, sk + 0.045);
+    out.push(part(ridge, RIB), part(edge, FISSURE_EDGE, { glow: true }), part(core, FISSURE, { glow: true }));
+  }
   return out;
 }
 
-function zigzag(side) {
-  const g = new THREE.BufferGeometry();
-  const x = side * 0.078;
-  const pts = [[x, 0.69, 0.79], [x, 0.675, 0.83], [x, 0.69, 0.86], [x, 0.672, 0.9]];
-  const tris = [];
-  for (let i = 0; i < pts.length - 1; i++) {
-    const a = pts[i]; const b = pts[i + 1];
-    tris.push([a[0], a[1] - 0.006, a[2]], [b[0], b[1] - 0.006, b[2]], [b[0], b[1] + 0.006, b[2]]);
-    tris.push([a[0], a[1] - 0.006, a[2]], [b[0], b[1] + 0.006, b[2]], [a[0], a[1] + 0.006, a[2]]);
-    tris.push([a[0], a[1] - 0.006, a[2]], [b[0], b[1] + 0.006, b[2]], [b[0], b[1] - 0.006, b[2]]);
-    tris.push([a[0], a[1] - 0.006, a[2]], [a[0], a[1] + 0.006, a[2]], [b[0], b[1] + 0.006, b[2]]);
-  }
-  g.setAttribute('position', new THREE.Float32BufferAttribute(tris.flat(), 3));
-  g.computeVertexNormals();
-  return g;
-}
-
-function pawParts(at, side, size) {
-  const out = [part(sphere(1, [at[0], 0.035, at[2] + 0.03], [size * 1.25, 0.04, size * 1.5]), HIDE)];
-  for (const dx of [-0.035, 0, 0.035]) {
-    out.push(part(cone(0.014, 0.08, [at[0] + dx, 0.04, at[2] + 0.09], [0, -0.5, 1], 4), CLAW, { outline: false }));
-    out.push(part(cone(0.006, 0.03, [at[0] + dx, 0.006, at[2] + 0.165], [0, -0.6, 1], 4), CLAW_TIP, { outline: false }));
+// Paw 0.2 wide by 0.26 long with three curved claws.
+function pawParts(at, side) {
+  const P = [at[0], at[1] - 0.01, at[2] + 0.03];
+  const out = [part(sphere(1, P, [0.1, 0.056, 0.13]), '#8c2e33')];
+  for (const k of [-1, 0, 1]) {
+    const base = [P[0] + 0.05 * k, P[1], P[2] + 0.08];
+    const tip = [base[0] + 0.018 * k, base[1] - 0.035, base[2] + 0.085];
+    const mid = [(base[0] + tip[0]) / 2, (base[1] + tip[1]) / 2 + 0.014, (base[2] + tip[2]) / 2];
+    out.push(part(loft([base, mid, tip], [0.027, 0.02, 0.005], 5, [CLAW, CLAW, CLAW_TIP]), undefined, { outline: false }));
   }
   return out;
 }

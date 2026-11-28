@@ -100,15 +100,28 @@ export function createActorView({ scene }) {
   const TRAIL_N = 24;
   const swordTrailGeo = new THREE.BufferGeometry();
   swordTrailGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(TRAIL_N * 2 * 3), 3).setUsage(THREE.DynamicDrawUsage));
-  swordTrailGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(TRAIL_N * 2 * 3), 3).setUsage(THREE.DynamicDrawUsage));
+  // Two layers: a normal-blended cyan ribbon (RGBA vertex colours) and an
+  // additive leading edge over its outer 15 percent.
+  swordTrailGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(TRAIL_N * 2 * 4), 4).setUsage(THREE.DynamicDrawUsage));
   const trailIndex = [];
   for (let i = 0; i < TRAIL_N - 1; i++) trailIndex.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
   swordTrailGeo.setIndex(trailIndex);
-  const swordTrail = new THREE.Mesh(swordTrailGeo, basicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+  const swordTrail = new THREE.Mesh(swordTrailGeo, basicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
   swordTrail.frustumCulled = false;
   swordTrail.renderOrder = 15;
   swordTrail.visible = false;
   root.add(swordTrail);
+  const trailEdgeGeo = new THREE.BufferGeometry();
+  trailEdgeGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(TRAIL_N * 2 * 3), 3).setUsage(THREE.DynamicDrawUsage));
+  trailEdgeGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(TRAIL_N * 2 * 3), 3).setUsage(THREE.DynamicDrawUsage));
+  trailEdgeGeo.setIndex(trailIndex);
+  const trailEdge = new THREE.Mesh(trailEdgeGeo, basicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+  trailEdge.frustumCulled = false;
+  trailEdge.renderOrder = 16;
+  trailEdge.visible = false;
+  root.add(trailEdge);
+  const TRAIL_BODY = new THREE.Color('#49c8ee');
+  const TRAIL_EDGE = new THREE.Color('#c8f6ff');
   const trailSamples = [];
   let trailActive = false;
 
@@ -551,19 +564,29 @@ export function createActorView({ scene }) {
     const fadeOut = 1 - smoothstep(0.16, 0.26, player.actionT);
     const n = trailSamples.length;
     swordTrail.visible = trailActive && n > 1 && fadeOut > 0;
+    trailEdge.visible = swordTrail.visible;
     if (!swordTrail.visible) return;
+    const epos = trailEdgeGeo.attributes.position;
+    const ecol = trailEdgeGeo.attributes.color;
     for (let i = 0; i < TRAIL_N; i++) {
       const s = trailSamples[Math.min(n - 1, Math.max(0, i - (TRAIL_N - n)))];
       const k = n > 1 ? Math.max(0, i - (TRAIL_N - n)) / (n - 1) : 0;
-      const inner = s.base.clone().lerp(s.tip, 0.35);
+      const inner = s.base.clone().lerp(s.tip, 0.55);
       pos.setXYZ(i * 2, inner.x, inner.y, inner.z);
       pos.setXYZ(i * 2 + 1, s.tip.x, s.tip.y, s.tip.z);
       const a = k * k * fadeOut;
-      col.setXYZ(i * 2, 0.2 * a, 0.6 * a, 0.65 * a);
-      col.setXYZ(i * 2 + 1, 0.85 * a, 1.0 * a, 1.0 * a);
+      col.setXYZW(i * 2, TRAIL_BODY.r, TRAIL_BODY.g, TRAIL_BODY.b, 0.55 * a * 0.6);
+      col.setXYZW(i * 2 + 1, TRAIL_BODY.r, TRAIL_BODY.g, TRAIL_BODY.b, 0.55 * a);
+      const lead = inner.clone().lerp(s.tip, 0.85);
+      epos.setXYZ(i * 2, lead.x, lead.y, lead.z);
+      epos.setXYZ(i * 2 + 1, s.tip.x, s.tip.y, s.tip.z);
+      ecol.setXYZ(i * 2, 0, 0, 0);
+      ecol.setXYZ(i * 2 + 1, TRAIL_EDGE.r * 0.6 * a, TRAIL_EDGE.g * 0.6 * a, TRAIL_EDGE.b * 0.6 * a);
     }
     pos.needsUpdate = true;
     col.needsUpdate = true;
+    epos.needsUpdate = true;
+    ecol.needsUpdate = true;
   }
 
   function disposeBeast(record) {

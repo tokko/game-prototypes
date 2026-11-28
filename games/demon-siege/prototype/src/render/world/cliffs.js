@@ -1,8 +1,8 @@
-// Block-jointed slate masses built on a shared jittered lattice per mass:
-// stepped columns of chamfered blocks, diagonal wedges, ledges, ink cores,
-// moss, talus and ward runes. Layout rectangles plus render-only extensions.
+// Slate masses as one faceted skin per mass over a shared jittered lattice:
+// sloped faceted tops, leaning skirt faces with ledges, hairline ink cracks,
+// moss strips, talus and ward runes. Layout rectangles plus render-only extensions.
 import * as THREE from 'three';
-import { rng, toonMaterial, inkMaterial, basicMaterial, additiveMaterial, buildHull, canvasTexture, runeTexture, TAU, clamp, lerp } from '../toon.js';
+import { rng, toonMaterial, inkMaterial, additiveMaterial, buildHull, canvasTexture, runeTexture, TAU, clamp, lerp } from '../toon.js';
 
 // Slate palette (desaturated from the original lavender): body, cool variant,
 // lit top. Shadow faces come from the hemisphere light, never from black.
@@ -12,6 +12,13 @@ const TOP = new THREE.Color('#8d97ab');
 const MOSS = new THREE.Color('#748c3e');
 const MOSS_DARK = new THREE.Color('#57702f');
 const GRASS = new THREE.Color('#8aa252');
+const CRACK_INK = new THREE.Color('#151522');
+
+// Inward lean of a face at its crest, in world units. Human-approved: upper
+// faces may lean up to 0.5 inside the footprint while the foot stays on it and
+// nothing reaches more than 0.2 outward. At 0.2 or below the builder falls
+// back to a tolerance-safe slope made of two stepped ledges.
+export const CLIFF_CREST_LEAN = 0.5;
 
 export function createCliffs({ root, layout, site, gradient, rim, seed }) {
   const random = rng(seed * 97 + 3);
@@ -31,8 +38,8 @@ export function createCliffs({ root, layout, site, gradient, rim, seed }) {
       name: 'C',
       rects: [
         { minX: -2.2, maxX: 2.8, minZ: -7.2, maxZ: -4.55, height: 3.9 },
-        { minX: 2.8, maxX: 4.4, minZ: -7.2, maxZ: -4.55, height: 3.0 },
-        { minX: 4.4, maxX: 7.2, minZ: -7.2, maxZ: -4.55, height: 2.0 },
+        { minX: 2.8, maxX: 4.4, minZ: -7.2, maxZ: -4.55, height: 2.4 },
+        { minX: 4.4, maxX: 7.2, minZ: -7.2, maxZ: -4.55, height: 1.4 },
       ],
     },
     {
@@ -51,7 +58,7 @@ export function createCliffs({ root, layout, site, gradient, rim, seed }) {
     ctx.fillRect(0, 0, w, w);
     const r = rng(77);
     for (let i = 0; i < 520; i++) {
-      ctx.strokeStyle = r() < 0.45 ? 'rgba(255,255,255,0.55)' : 'rgba(90,95,120,0.24)';
+      ctx.strokeStyle = r() < 0.45 ? 'rgba(255,255,255,0.30)' : 'rgba(90,95,120,0.24)';
       ctx.lineWidth = r.range(1, 3);
       const x = r() * w; const y = r() * w; const a = r.range(-0.4, 0.4) + (r() < 0.5 ? 0 : Math.PI / 2);
       const l = r.range(6, 22);
@@ -64,35 +71,38 @@ export function createCliffs({ root, layout, site, gradient, rim, seed }) {
     }
   }, { repeat: true });
   const material = toonMaterial({ gradient, rim, rimStrength: 0.4, rimEdge: 0.8, map: hatch });
+  // Moss, grass and cracks stay untinted (the phase tint is for rock only).
+  const decoMaterial = toonMaterial({ gradient, rim, rimStrength: 0.2, rimEdge: 0.8 });
   const ink = inkMaterial(0x12131f);
   const cellIndex = [];
-  const inkParts = [];
 
   for (const mass of masses) {
     const solid = { pos: [], col: [] };
     const deco = { pos: [], col: [] };
-    buildMass(mass, solid, deco);
-    const geometry = toGeometry([solid, deco]);
+    const light = { pos: [], col: [] };
+    buildMass(mass, solid, deco, light);
     const hullSource = toGeometry([solid]);
+    const geometry = toGeometry([solid, light]);
     const mesh = new THREE.Mesh(geometry, material);
     mesh.castShadow = true;
     mesh.receiveShadow = true;
-    const hull = new THREE.Mesh(buildHull(hullSource, 0.025), ink);
+    mesh.add(new THREE.Mesh(buildHull(hullSource, 0.03), ink));
     hullSource.dispose();
-    mesh.add(hull);
     root.add(mesh);
+    if (deco.pos.length) {
+      const decoMesh = new THREE.Mesh(toGeometry([deco]), decoMaterial);
+      decoMesh.receiveShadow = true;
+      root.add(decoMesh);
+    }
   }
-  // Dark cores so every joint reads as an ink line.
-  const coreGeo = mergeBoxes(inkParts);
-  root.add(new THREE.Mesh(coreGeo, basicMaterial({ color: 0x272c40 })));
 
   // Ward runes: two on mass A's lane faces, one on mass B.
   const runeTex = runeTexture(128);
   const runes = [];
   const runeSpots = [
-    { x: -2.2 + 0.17, y: 1.6, z: -2.9, ry: Math.PI / 2 },
-    { x: -4.05, y: 1.5, z: 1.3 + 0.17, ry: 0 },
-    { x: 4.3, y: 1.62, z: 1.6 + 0.17, ry: 0 },
+    { x: -2.2 + 0.02, y: 1.5, z: -2.9, ry: Math.PI / 2 },
+    { x: -4.05, y: 1.4, z: 1.3 + 0.02, ry: 0 },
+    { x: 4.3, y: 1.55, z: 1.6 + 0.02, ry: 0 },
   ];
   for (const spot of runeSpots) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(0.35, 0.6), additiveMaterial({ map: runeTex, color: 0x61c9f1 }));
@@ -104,7 +114,7 @@ export function createCliffs({ root, layout, site, gradient, rim, seed }) {
   }
 
   // ---------------------------------------------------------------------
-  function buildMass(mass, solid, deco) {
+  function buildMass(mass, solid, deco, light) {
     const xs = lattice(mass.rects.flatMap(r => [r.minX, r.maxX]), random);
     const zs = lattice(mass.rects.flatMap(r => [r.minZ, r.maxZ]), random);
     const nx = xs.length - 1;
@@ -116,7 +126,7 @@ export function createCliffs({ root, layout, site, gradient, rim, seed }) {
         const cx = (xs[i] + xs[i + 1]) / 2;
         const cz = (zs[j] + zs[j + 1]) / 2;
         const rect = mass.rects.find(r => cx > r.minX && cx < r.maxX && cz > r.minZ && cz < r.maxZ);
-        if (rect) grid[j * nx + i] = { i, j, cx, cz, rect };
+        if (rect) grid[j * nx + i] = { i, j, cx, cz, rect, massName: mass.name };
       }
     }
     // Vertex jitter.
@@ -193,61 +203,165 @@ export function createCliffs({ root, layout, site, gradient, rim, seed }) {
         H = Math.max(0.3, H);
       }
       c.H = H;
-      cellIndex.push({ minX: xs[c.i], maxX: xs[c.i + 1], minZ: zs[c.j], maxZ: zs[c.j + 1], H, lane: c.lane, rect: c.rect });
+      c.entry = { minX: xs[c.i], maxX: xs[c.i + 1], minZ: zs[c.j], maxZ: zs[c.j + 1], H, lane: c.lane, rect: c.rect };
+      cellIndex.push(c.entry);
     }
-    // Ink cores.
-    for (const rect of mass.rects) {
-      if (rect.sparse) continue;
-      const hs = grid.filter(c => c && c.rect === rect).map(c => c.H).sort((a, b) => a - b);
-      const h = Math.max(0.2, hs[0] - 0.06);
-      inkParts.push({ minX: rect.minX + 0.1, maxX: rect.maxX - 0.1, minZ: rect.minZ + 0.1, maxZ: rect.maxZ - 0.1, h });
-    }
-    // Columns: merge some neighbours into big slabs, cleave others.
-    const used = new Set();
+    // --- Faceted skin ---------------------------------------------------------
+    const inMass = (i, j) => { const k = cell(i, j); return k && !k.skip ? k : null; };
+    const VK = (i, j) => j * (nx + 1) + i;
+    // 1. Smooth heights once within each rectangle.
     for (const c of grid) {
-      if (!c || used.has(c) || c.skip) continue;
-      used.add(c);
-      let poly = c.quad;
-      let H = c.H;
-      const right = cell(c.i + 1, c.j);
-      const down = cell(c.i, c.j + 1);
-      const canMerge = n => n && !used.has(n) && !n.skip && n.rect === c.rect && Math.abs(n.H - c.H) < 0.6;
-      let merged = false;
-      if (random() < 0.32 && canMerge(right)) {
-        poly = [V(c.i, c.j), V(c.i + 2, c.j), V(c.i + 2, c.j + 1), V(c.i, c.j + 1)];
-        H = Math.min(Math.max(c.H, right.H), c.rect.height);
-        used.add(right);
-        right.H = H;
-        merged = true;
-      } else if (random() < 0.28 && canMerge(down)) {
-        poly = [V(c.i, c.j), V(c.i + 1, c.j), V(c.i + 1, c.j + 2), V(c.i, c.j + 2)];
-        H = Math.min(Math.max(c.H, down.H), c.rect.height);
-        used.add(down);
-        down.H = H;
-        merged = true;
+      if (!c || c.skip) continue;
+      const ns = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dz]) => inMass(c.i + dx, c.j + dz)).filter(n => n && n.rect === c.rect);
+      c.Hs = ns.length ? 0.5 * c.H + 0.5 * ns.reduce((acc, n) => acc + n.H, 0) / ns.length : c.H;
+    }
+    // 2. Per lattice vertex: crest height = mean of touching cells, jittered, capped.
+    const vtx = new Map();
+    for (let j = 0; j <= nz; j++) {
+      for (let i = 0; i <= nx; i++) {
+        const touching = [inMass(i - 1, j - 1), inMass(i, j - 1), inMass(i - 1, j), inMass(i, j)].filter(Boolean);
+        if (!touching.length) continue;
+        const mean = touching.reduce((acc, k) => acc + k.Hs, 0) / touching.length;
+        const cap = Math.min(...touching.map(k => (k.rect.layout ? k.rect.height : k.H)));
+        const boundary = touching.length < 4;
+        const y = Math.max(0.25, Math.min(cap, mean + (boundary ? random.range(-0.3, 0.12) : random.range(-0.15, 0.12))));
+        const [x, z] = V(i, j);
+        vtx.set(VK(i, j), { x, z, y, normals: [] });
       }
-      if (merged) {
-        for (const k of cellIndex) {
-          if (k.rect === c.rect && Math.abs(k.minX - xs[c.i]) < 1e-6 && Math.abs(k.minZ - zs[c.j]) < 1e-6) k.H = H;
+    }
+    // 3. Exposed boundary edges with outward normals; miter offsets per vertex.
+    const edges = [];
+    for (const c of grid) {
+      if (!c || c.skip) continue;
+      const defs = [[1, 0, [c.i + 1, c.j], [c.i + 1, c.j + 1]], [-1, 0, [c.i, c.j + 1], [c.i, c.j]], [0, 1, [c.i + 1, c.j + 1], [c.i, c.j + 1]], [0, -1, [c.i, c.j], [c.i + 1, c.j]]];
+      for (const [dx, dz, a, b] of defs) {
+        if (inMass(c.i + dx, c.j + dz)) continue;
+        const A = vtx.get(VK(...a));
+        const B = vtx.get(VK(...b));
+        let ex = B.z - A.z;
+        let ez = -(B.x - A.x);
+        const l = Math.hypot(ex, ez) || 1;
+        ex /= l; ez /= l;
+        if (ex * dx + ez * dz < 0) { ex = -ex; ez = -ez; }
+        edges.push({ A, B, n: [ex, ez], c });
+        for (const v of [A, B]) if (!v.normals.some(m => m[0] * ex + m[1] * ez > 0.95)) v.normals.push([ex, ez]);
+      }
+    }
+    const stepped = CLIFF_CREST_LEAN <= 0.2 + 1e-6;
+    // Rows are shared per vertex along every edge, so one profile serves the
+    // whole mass: five bands for the smooth lean, stepped ledges at <= 0.2.
+    const profile = stepped
+      ? [[0, 0], [0.38, 0.3], [0.38, 0.55], [0.72, 0.7], [0.72, 0.95], [1, 1]]
+      : [[0, 0], [0.2, 0.2], [0.4, 0.4], [0.6, 0.62], [0.8, 0.82], [1, 1]];
+    for (const v of vtx.values()) {
+      v.top = [v.x, v.y, v.z];
+      if (!v.normals.length) continue;
+      const inset = Math.min(CLIFF_CREST_LEAN, clamp(0.12 * v.y, 0.2, 0.5));
+      let ox; let oz;
+      if (v.normals.length === 1) [ox, oz] = v.normals[0];
+      else {
+        const [n1, n2] = v.normals;
+        const d = Math.max(0.5, 1 + n1[0] * n2[0] + n1[1] * n2[1]);
+        ox = (n1[0] + n2[0]) / d; oz = (n1[1] + n2[1]) / d;
+      }
+      const ol = Math.hypot(ox, oz) || 1;
+      const scaleLen = Math.min(ol, 1.5) / ol;
+      v.out = [ox / ol, oz / ol];
+      v.inward = [-ox * scaleLen * inset, -oz * scaleLen * inset];
+      v.top = [v.x + v.inward[0], v.y, v.z + v.inward[1]];
+      // Profile rows, jitter shared per height level so ledges stay level.
+      const levels = new Map();
+      const amp = Math.min(1, v.y / 2);
+      v.rows = profile.map(([hf, inf], k) => {
+        if (hf === 0) return [v.x, -0.04, v.z];
+        if (hf === 1) return v.top;
+        if (!levels.has(hf)) levels.set(hf, { dy: random.range(-0.1, 0.1) * amp, dn: -random.range(-0.1, 0.22) * amp, ledge: random() < 0.15, first: k });
+        const lv = levels.get(hf);
+        const push = lv.dn + (lv.ledge && lv.first === k ? 0.1 : 0);
+        return [v.x + v.inward[0] * inf + v.out[0] * push, v.y * hf + lv.dy, v.z + v.inward[1] * inf + v.out[1] * push];
+      });
+    }
+    const lerp3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+    const shade = (col, k) => col.clone().multiplyScalar(k);
+    // 4. Skirts: rows between foot and crest along every exposed edge.
+    for (const e of edges) {
+      const len = Math.hypot(e.B.x - e.A.x, e.B.z - e.A.z);
+      const segs = len > 0.6 ? Math.ceil(len / 0.5) : 1;
+      const cols = [];
+      for (let k = 0; k <= segs; k++) {
+        const t = k / segs;
+        if (k === 0) { cols.push(e.A.rows); continue; }
+        if (k === segs) { cols.push(e.B.rows); continue; }
+        const dn = -random.range(-0.1, 0.22);
+        const dy = random.range(-0.1, 0.1);
+        cols.push(e.A.rows.map((ra, r) => {
+          const p = lerp3(ra, e.B.rows[r], t);
+          if (r === 0 || r === profile.length - 1) return p;
+          return [p[0] + e.n[0] * dn, p[1] + dy * Math.min(1, p[1]), p[2] + e.n[1] * dn];
+        }));
+      }
+      const hint = [e.n[0], 0.3, e.n[1]];
+      const LIGHT_EDGE = shade(TOP, 1.3);
+      const CREST_EDGE = shade(TOP, 1.2);
+      for (let k = 0; k < segs; k++) {
+        for (let r = 0; r < profile.length - 1; r++) {
+          const a = cols[k][r]; const b = cols[k + 1][r]; const c2 = cols[k + 1][r + 1]; const d = cols[k][r + 1];
+          const value = random.range(0.84, 1.14);
+          const tone = random() < 0.25 ? VIOLET : BASE;
+          const flatTop = Math.abs(profile[r][0] - profile[r + 1][0]) < 1e-6;
+          const color = flatTop ? shade(TOP, value) : shade(tone, (r === 0 ? 0.8 : 1) * value);
+          if (random() < 0.5) { pushTri(solid, a, b, c2, color, hint); pushTri(solid, a, c2, d, color, hint); } else { pushTri(solid, a, b, d, color, hint); pushTri(solid, b, c2, d, color, hint); }
+          if (flatTop) continue;
+          // Light chipped edge along the facet's upper (near-horizontal) edge.
+          if (r < profile.length - 2 && random() < 0.35) edgeStrip(light, d, c2, a, e.n, random.range(0.015, 0.03), LIGHT_EDGE, 0.005);
+          // Joint cracks on the facet's vertical edge.
+          if (random() < 0.6) edgeStrip(deco, a, d, b, e.n, random.range(0.015, 0.055), CRACK_INK, 0.006);
+          // Moss only on near-horizontal edges.
+          if (random() < 0.12 && Math.abs(c2[1] - d[1]) < 0.58 * Math.hypot(c2[0] - d[0], c2[2] - d[2])) {
+            edgeStrip(deco, d, c2, a, e.n, random.range(0.05, 0.1), random() < 0.5 ? MOSS : MOSS_DARK, 0.009);
+          }
+          // Free zigzag crack inside wide facets.
+          const width = Math.hypot(b[0] - a[0], b[2] - a[2]);
+          if (width > 0.7 && random() < 0.5) facetCrack(deco, a, b, c2, d, e.n);
         }
+        // Continuous light strip along every crest edge; moss along some.
+        const ta = cols[k][profile.length - 1]; const tb = cols[k + 1][profile.length - 1];
+        crestStrip(light, ta, tb, e.n, random.range(0.05, 0.08), CREST_EDGE);
+        if (random() < 0.3) crestMoss(deco, ta, tb, e.n);
       }
-      if (!merged && random() < (c.lane ? 0.5 : 0.35)) {
-        const [p1, p2] = cleave(c.quad);
-        column(p1, H, blockTone(), solid, deco, c);
-        column(p2, Math.max(0.3, H * random.range(0.7, 0.95)), blockTone(), solid, deco, c);
-      } else {
-        column(poly, H, blockTone(), solid, deco, c);
+    }
+    // 5. Tops: two triangles per cell, random diagonal, flat shaded.
+    for (const c of grid) {
+      if (!c || c.skip) continue;
+      const t00 = vtx.get(VK(c.i, c.j)).top; const t10 = vtx.get(VK(c.i + 1, c.j)).top;
+      const t11 = vtx.get(VK(c.i + 1, c.j + 1)).top; const t01 = vtx.get(VK(c.i, c.j + 1)).top;
+      c.entry.H = (t00[1] + t10[1] + t11[1] + t01[1]) / 4;
+      const cy = (t00[1] + t10[1] + t11[1] + t01[1]) / 4 + random.range(-0.18, 0.12);
+      const cap = c.rect.layout ? c.rect.height : c.H;
+      const mid = [
+        (t00[0] + t10[0] + t11[0] + t01[0]) / 4 + random.range(-0.15, 0.15),
+        Math.min(cap, cy),
+        (t00[2] + t10[2] + t11[2] + t01[2]) / 4 + random.range(-0.15, 0.15),
+      ];
+      const tris = [[mid, t00, t10], [mid, t10, t11], [mid, t11, t01], [mid, t01, t00]];
+      for (const tri of tris) {
+        const ny = triNormalY(tri);
+        const value = random.range(0.84, 1.14);
+        pushTri(solid, tri[0], tri[1], tri[2], shade(ny > 0.8 ? TOP : (random() < 0.25 ? VIOLET : BASE), value), [0, 1, 0]);
+        if (random() < 0.25) {
+          const k = Math.floor(random() * 3);
+          topStrip(deco, tri[k], tri[(k + 1) % 3], random.range(0.015, 0.045), CRACK_INK, 0.006);
+        }
+        if (ny > 0.6 && triArea(tri) > 0.3 && random() < 0.15) topPatch(deco, tri);
       }
-      // Ledge on an exposed face.
-      if (c.exposed.length && random() < 0.18 && c.H > 1.2) {
-        const e = c.exposed[Math.floor(random() * c.exposed.length)];
-        ledge(c, e, solid, deco);
-      }
-      // Talus and boulders on lane-facing or visible feet.
+    }
+    // Talus and boulders on lane-facing or visible feet.
+    for (const c of grid) {
+      if (!c || c.skip) continue;
       for (const e of c.exposed) {
         if (!(e.lane || e.name === '+x' || e.name === '+z')) continue;
         const n = 1 + Math.floor(random() * 3);
-        for (let k = 0; k < n; k++) talus(c, e, solid, deco, random.range(0.22, 0.55), random.range(0.0, 0.18), 0.4);
+        for (let k = 0; k < n; k++) talus(c, e, solid, deco, random.range(0.22, 0.55), random.range(0.05, 0.22), 0.4);
         if (random() < 0.8) talus(c, e, solid, deco, random.range(0.08, 0.18), random.range(0.3, 0.7), 0.09);
       }
     }
@@ -258,21 +372,110 @@ export function createCliffs({ root, layout, site, gradient, rim, seed }) {
     }
   }
 
-  // Split a quad along a random line between two opposite edges.
-  function cleave(quadPoly) {
-    const [a, b, c, d] = quadPoly;
-    const l2 = (u, v, t) => [u[0] + (v[0] - u[0]) * t, u[1] + (v[1] - u[1]) * t];
-    const t1 = random.range(0.25, 0.75);
-    const t2 = random.range(0.25, 0.75);
-    let A; let B;
-    if (random() < 0.5) {
-      const m1 = l2(a, b, t1); const m2 = l2(d, c, t2);
-      A = [a, m1, m2, d]; B = [m1, b, c, m2];
-    } else {
-      const m1 = l2(b, c, t1); const m2 = l2(a, d, t2);
-      A = [a, b, m1, m2]; B = [m2, m1, c, d];
+  // Thin strip along segment a->b on a face (n = face outward normal in XZ),
+  // widened toward `side` point; lifted off the face by `lift`.
+  function edgeStrip(acc, a, b, side, n, width, color, lift, along = 1) {
+    const ex = b[0] - a[0]; const ey = b[1] - a[1]; const ez = b[2] - a[2];
+    const len = Math.hypot(ex, ey, ez);
+    if (len < 0.15) return false;
+    let wx = side[0] - a[0]; let wy = side[1] - a[1]; let wz = side[2] - a[2];
+    const d = (wx * ex + wy * ey + wz * ez) / (len * len);
+    wx -= ex * d; wy -= ey * d; wz -= ez * d;
+    const wl = Math.hypot(wx, wy, wz);
+    if (wl < 0.02) return false;
+    const w = width / 2;
+    wx = wx / wl * w; wy = wy / wl * w; wz = wz / wl * w;
+    const off = [n[0] * lift, 0, n[1] * lift];
+    const end = [a[0] + ex * along, a[1] + ey * along, a[2] + ez * along];
+    const p = (q, s2) => [q[0] + wx * s2 + off[0], q[1] + wy * s2, q[2] + wz * s2 + off[2]];
+    const hint = [n[0], 0.3, n[1]];
+    pushTri(acc, p(a, -1), p(a, 1), p(end, 1), color, hint);
+    pushTri(acc, p(a, -1), p(end, 1), p(end, -1), color, hint);
+    return true;
+  }
+
+  // Strip lying on the top just inside a crest edge (n = outward normal in XZ).
+  function crestStrip(acc, a, b, n, width, color) {
+    const ia = [a[0] - n[0] * width, a[1] + 0.006, a[2] - n[1] * width];
+    const ib = [b[0] - n[0] * width, b[1] + 0.006, b[2] - n[1] * width];
+    const oa = [a[0], a[1] + 0.006, a[2]];
+    const ob = [b[0], b[1] + 0.006, b[2]];
+    pushTri(acc, oa, ob, ib, color, [0, 1, 0]);
+    pushTri(acc, oa, ib, ia, color, [0, 1, 0]);
+  }
+
+  // Two or three zigzag segments of 0.15 to 0.35 inside a skirt facet.
+  function facetCrack(acc, a, b, c2, d, n) {
+    const P = (u, v) => {
+      const lo = [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
+      const hi = [d[0] + (c2[0] - d[0]) * u, d[1] + (c2[1] - d[1]) * u, d[2] + (c2[2] - d[2]) * u];
+      return [lo[0] + (hi[0] - lo[0]) * v, lo[1] + (hi[1] - lo[1]) * v, lo[2] + (hi[2] - lo[2]) * v];
+    };
+    const height = Math.max(0.1, (d[1] + c2[1] - a[1] - b[1]) / 2);
+    let u = random.range(0.25, 0.75);
+    let v = random.range(0.55, 0.9);
+    let prev = P(u, v);
+    const segs = 2 + Math.floor(random() * 2);
+    for (let k = 0; k < segs; k++) {
+      const len = random.range(0.15, 0.35);
+      v = Math.max(0.05, v - len / height);
+      u = Math.min(0.92, Math.max(0.08, u + random.range(-0.18, 0.18)));
+      const next = P(u, v);
+      edgeStrip(acc, prev, next, P(Math.min(0.99, u + 0.2), v), n, random.range(0.015, 0.03), CRACK_INK, 0.007);
+      prev = next;
     }
-    return [insetPoly(A, 0.015), insetPoly(B, 0.015)];
+  }
+
+  function topStrip(acc, a, b, width, color, lift) {
+    const ex = b[0] - a[0]; const ez = b[2] - a[2];
+    const l = Math.hypot(ex, ez);
+    if (l < 0.08) return;
+    const px = -ez / l * width / 2; const pz = ex / l * width / 2;
+    pushTri(acc, [a[0] - px, a[1] + lift, a[2] - pz], [a[0] + px, a[1] + lift, a[2] + pz], [b[0] + px, b[1] + lift, b[2] + pz], color, [0, 1, 0]);
+    pushTri(acc, [a[0] - px, a[1] + lift, a[2] - pz], [b[0] + px, b[1] + lift, b[2] + pz], [b[0] - px, b[1] + lift, b[2] - pz], color, [0, 1, 0]);
+  }
+
+  function crestMoss(acc, a, b, n) {
+    const color = random() < 0.5 ? MOSS : MOSS_DARK;
+    const w = random.range(0.05, 0.12);
+    const ia = [a[0] - n[0] * w, a[1] + 0.01, a[2] - n[1] * w];
+    const ib = [b[0] - n[0] * w, b[1] + 0.01, b[2] - n[1] * w];
+    const oa = [a[0] + n[0] * 0.01, a[1] + 0.01, a[2] + n[1] * 0.01];
+    const ob = [b[0] + n[0] * 0.01, b[1] + 0.01, b[2] + n[1] * 0.01];
+    pushTri(acc, oa, ob, ib, color, [0, 1, 0]);
+    pushTri(acc, oa, ib, ia, color, [0, 1, 0]);
+    const drips = 1 + Math.floor(random() * 3);
+    for (let k = 0; k < drips; k++) {
+      const t = random.range(0.15, 0.85);
+      const x = a[0] + (b[0] - a[0]) * t + n[0] * 0.03;
+      const y = a[1] + (b[1] - a[1]) * t - 0.02;
+      const z = a[2] + (b[2] - a[2]) * t + n[1] * 0.03;
+      const dw = random.range(0.03, 0.06);
+      const len = random.range(0.1, 0.3);
+      const tx = -n[1]; const tz = n[0];
+      pushTri(acc, [x - tx * dw, y, z - tz * dw], [x + tx * dw, y, z + tz * dw], [x + n[0] * 0.02, y - len, z + n[1] * 0.02], color, [n[0], 0, n[1]]);
+    }
+  }
+
+  function topPatch(acc, tri) {
+    const cx = (tri[0][0] + tri[1][0] + tri[2][0]) / 3;
+    const cz = (tri[0][2] + tri[1][2] + tri[2][2]) / 3;
+    const [ux, uy, uz] = [tri[1][0] - tri[0][0], tri[1][1] - tri[0][1], tri[1][2] - tri[0][2]];
+    const [vx, vy, vz] = [tri[2][0] - tri[0][0], tri[2][1] - tri[0][1], tri[2][2] - tri[0][2]];
+    const nx2 = uy * vz - uz * vy; const ny = uz * vx - ux * vz; const nz2 = ux * vy - uy * vx;
+    const hy = (x, z) => tri[0][1] - (nx2 * (x - tri[0][0]) + nz2 * (z - tri[0][2])) / (ny || 1) + 0.012;
+    const r0 = Math.sqrt(triArea(tri)) * 0.35;
+    const color = random() < 0.5 ? MOSS : MOSS_DARK;
+    const m = 7 + Math.floor(random() * 3);
+    const pts = [];
+    for (let k = 0; k < m; k++) {
+      const ang = (k / m) * TAU + random.range(-0.2, 0.2);
+      const rr = r0 * random.range(0.4, 1.0);
+      const x = cx + Math.cos(ang) * rr; const z = cz + Math.sin(ang) * rr;
+      pts.push([x, hy(x, z), z]);
+    }
+    const center = [cx, hy(cx, cz), cz];
+    for (let k = 0; k < m; k++) pushTri(acc, center, pts[k], pts[(k + 1) % m], color, [0, 1, 0]);
   }
 
   function boulder(solid, deco, x, z, size) {
@@ -290,95 +493,6 @@ export function createCliffs({ root, layout, site, gradient, rim, seed }) {
       tilt: [random.range(-0.2, 0.2), random.range(-0.2, 0.2)], drops: Array.from({ length: n }, () => random.range(0, h * 0.25)), centerDrop: -h * 0.08,
     });
     if (random() < 0.5) moss(deco, cap, { exposed: [] });
-  }
-
-  function blockTone() {
-    const base = random() < 0.3 ? VIOLET : BASE;
-    return { side: base.clone().multiplyScalar(random.range(0.93, 1.07)), top: TOP.clone().multiplyScalar(random.range(0.94, 1.06)) };
-  }
-
-  function column(poly, H, tone, solid, deco, c) {
-    const blocks = H < 1.4 ? 1 : H < 2.6 ? (random() < 0.6 ? 1 : 2) : (random() < 0.55 ? 2 : 3);
-    const joints = [0];
-    if (blocks >= 2) joints.push(H * random.range(blocks === 3 ? 0.3 : 0.4, blocks === 3 ? 0.5 : 0.7));
-    if (blocks === 3) joints.push(H * random.range(0.65, 0.82));
-    joints.push(H);
-    // Outward lean toward exposed faces makes the faces read as angled slabs.
-    let ox = 0; let oz = 0;
-    for (const e of c.exposed) { ox += e.dx; oz += e.dz; }
-    const exposed = c.exposed.length > 0;
-    let p = poly;
-    let inset = random.range(0.02, 0.05);
-    for (let b = 0; b < blocks; b++) {
-      const top = b === blocks - 1;
-      p = rotatePoly(insetPoly(p, inset), random.range(-4, 4) * Math.PI / 180);
-      const n = p.length;
-      const y0 = joints[b];
-      const y1 = top ? joints[b + 1] : joints[b + 1] - 0.02;
-      const t = b === 0 ? tone : { side: tone.side.clone().multiplyScalar(random.range(0.94, 1.06)), top: tone.top };
-      const drops = top ? Array.from({ length: n }, () => (random() < (exposed ? 0.6 : 0.35) ? random.range(0.04, exposed ? 0.38 : 0.16) : 0)) : null;
-      const leanAmt = random.range(-0.03, 0.05);
-      const taper = random.range(0.92, 0.99);
-      const capTop = prism(solid, p, y0, y1, {
-        side: t.side,
-        top: top ? t.top : t.side.clone().multiplyScalar(0.55),
-        chamfer: top ? random.range(0.05, 0.1) : 0.025,
-        tilt: top ? [random.range(-0.16, 0.16), random.range(-0.16, 0.16)] : [random.range(-0.06, 0.06), random.range(-0.06, 0.06)],
-        lowBand: b === 0 ? Math.min(0.45, y1 * 0.3) : 0,
-        taper,
-        lean: [ox * leanAmt, oz * leanAmt],
-        drops,
-        centerDrop: top && random() < 0.3 ? -random.range(0.03, 0.1) : 0,
-      });
-      if (top && random() < 0.58) moss(deco, capTop, c);
-      if (top && exposed) fringe(deco, capTop, c);
-      // The next block starts from this block's upper ring.
-      const cx = p.reduce((s2, q) => s2 + q[0], 0) / n;
-      const cz = p.reduce((s2, q) => s2 + q[1], 0) / n;
-      p = p.map(([x, z]) => [cx + (x - cx) * taper + ox * leanAmt, cz + (z - cz) * taper + oz * leanAmt]);
-      inset = random.range(0.015, 0.04);
-    }
-  }
-
-  // Upright grass blades along cap edges that face out of the mass.
-  function fringe(deco, cap, c) {
-    const ring = cap.ring;
-    for (let i = 0; i < ring.length; i++) {
-      const a = ring[i]; const b = ring[(i + 1) % ring.length];
-      const mx = (a[0] + b[0]) / 2 - cap.cx; const mz = (a[2] + b[2]) / 2 - cap.cz;
-      const facing = c.exposed.some(e => e.dx * mx + e.dz * mz > 0.05);
-      if (!facing || random() < 0.35) continue;
-      const blades = 2 + Math.floor(random() * 4);
-      for (let k = 0; k < blades; k++) {
-        const t = random();
-        const x = a[0] + (b[0] - a[0]) * t; const y = a[1] + (b[1] - a[1]) * t; const z = a[2] + (b[2] - a[2]) * t;
-        const h = random.range(0.06, 0.14);
-        const w = 0.025;
-        const tip = [x + mx * 0.15, y + h, z + mz * 0.15];
-        const col = random() < 0.5 ? GRASS : MOSS;
-        pushTri(deco, [x - w, y, z], [x + w, y, z + w], tip, col, [mx, 0.3, mz]);
-        pushTri(deco, [x - w, y, z], tip, [x + w, y, z + w], col, [-mx, 0.3, -mz]);
-      }
-    }
-  }
-
-  function ledge(c, e, solid, deco) {
-    const [a, b, cc, d] = c.quad;
-    const edges = { '+x': [b, cc], '-x': [d, a], '+z': [cc, d], '-z': [a, b] };
-    const [p, q] = edges[e.name];
-    const t0 = random.range(0.15, 0.4);
-    const t1 = t0 + random.range(0.3, 0.45);
-    const lerp2 = (u, v, t) => [u[0] + (v[0] - u[0]) * t, u[1] + (v[1] - u[1]) * t];
-    const s = lerp2(p, q, t0);
-    const f = lerp2(p, q, Math.min(0.95, t1));
-    const out = [e.dx, e.dz];
-    const poly = [
-      [s[0] - out[0] * 0.12, s[1] - out[1] * 0.12], [f[0] - out[0] * 0.12, f[1] - out[1] * 0.12],
-      [f[0] + out[0] * 0.14, f[1] + out[1] * 0.14], [s[0] + out[0] * 0.14, s[1] + out[1] * 0.14],
-    ];
-    const y = c.H * random.range(0.42, 0.6);
-    const capTop = prism(solid, ensureCCW(poly), y - random.range(0.15, 0.25), y, { side: BASE, top: TOP, chamfer: 0.04, tilt: [random.range(-0.15, 0.15), random.range(-0.15, 0.15)], lowBand: 0, taper: 0.9 });
-    moss(deco, capTop, c, true);
   }
 
   function talus(c, e, solid, deco, size, dist, maxH = 0.3) {
@@ -406,18 +520,29 @@ export function createCliffs({ root, layout, site, gradient, rim, seed }) {
     if (size > 0.3 && random() < 0.4) moss(deco, cap, { exposed: [] });
   }
 
-  // Moss fan lying on the cap facets, with drips over an exposed edge.
-  function moss(deco, cap, c, full = false) {
+  // Ragged, off-centre moss patch on the cap plane, with drips over an edge.
+  function moss(deco, cap, c, full = false, tint = null) {
     if (!cap || !cap.ring) return;
     const ring = cap.ring;
     const n = ring.length;
-    const center = [cap.cx, cap.centerY + 0.014, cap.cz];
-    const color = random() < 0.5 ? MOSS : MOSS_DARK;
-    const pts = ring.map(q => {
-      const k = full ? random.range(0.75, 0.95) : random.range(0.35, 0.85);
-      return [center[0] + (q[0] - center[0]) * k, center[1] + (q[1] + 0.014 - center[1]) * k, center[2] + (q[2] - center[2]) * k];
-    });
-    for (let i = 0; i < n; i++) pushTri(deco, center, pts[i], pts[(i + 1) % n], color, [0, 1, 0]);
+    const hy = (x, z) => cap.y + cap.tilt[0] * (x - cap.px) + cap.tilt[1] * (z - cap.pz) + 0.014;
+    const minR = Math.min(...ring.map(q => Math.hypot(q[0] - cap.cx, q[2] - cap.cz)));
+    const toward = ring[Math.floor(random() * n)];
+    const shift = full ? 0.1 : 0.35;
+    const mx = cap.cx + (toward[0] - cap.cx) * shift;
+    const mz = cap.cz + (toward[2] - cap.cz) * shift;
+    const color = tint ?? (random() < 0.5 ? MOSS : MOSS_DARK);
+    const m = 7 + Math.floor(random() * 3);
+    const pts = [];
+    for (let k = 0; k < m; k++) {
+      const ang = (k / m) * TAU + random.range(-0.2, 0.2);
+      const r = minR * (full ? random.range(0.55, 0.85) : random.range(0.3, 0.9));
+      const x = mx + Math.cos(ang) * r;
+      const z = mz + Math.sin(ang) * r;
+      pts.push([x, hy(x, z), z]);
+    }
+    const center = [mx, hy(mx, mz), mz];
+    for (let k = 0; k < m; k++) pushTri(deco, center, pts[k], pts[(k + 1) % m], color, [0, 1, 0]);
     if (!c.exposed || !c.exposed.length || !(full || random() < 0.75)) return;
     const e = c.exposed[Math.floor(random() * c.exposed.length)];
     let best = 0;
@@ -436,6 +561,7 @@ export function createCliffs({ root, layout, site, gradient, rim, seed }) {
   }
 
   return {
+    material,
     runes,
     rects: allRects,
     cells: cellIndex,
@@ -471,8 +597,8 @@ function lattice(edges, random) {
     const cuts = [];
     let x = a;
     for (;;) {
-      const step = random.range(0.7, 1.7);
-      if (b - (x + step) < 0.45) break;
+      const step = random.range(0.5, 1.1);
+      if (b - (x + step) < 0.3) break;
       x += step;
       cuts.push(x);
     }
@@ -512,14 +638,6 @@ function insetPoly(poly, d) {
     out.push([b[0] + (n1[0] + n2[0]) * m, b[1] + (n1[1] + n2[1]) * m]);
   }
   return out;
-}
-
-function rotatePoly(poly, angle) {
-  const cx = poly.reduce((s, p) => s + p[0], 0) / poly.length;
-  const cz = poly.reduce((s, p) => s + p[1], 0) / poly.length;
-  const c = Math.cos(angle);
-  const s = Math.sin(angle);
-  return poly.map(([x, z]) => [cx + (x - cx) * c - (z - cz) * s, cz + (x - cx) * s + (z - cz) * c]);
 }
 
 function norm2(v) {
@@ -582,7 +700,20 @@ function prism(acc, poly, y0, y1, { side, top, chamfer = 0.05, tilt = [0, 0], lo
     const a = capPoly[i]; const b = capPoly[i2];
     pushTri(acc, center, [a[0], y1 + ty(a[0], a[1]) - drop(i), a[1]], [b[0], y1 + ty(b[0], b[1]) - drop(i2), b[1]], top, [0, 1, 0]);
   }
-  return { poly: capPoly, y: y1, tilt, cx: ucx, cz: ucz, centerY: center[1], drops, ring: capPoly.map((q, i) => [q[0], y1 + ty(q[0], q[1]) - drop(i), q[1]]) };
+  return { poly: capPoly, y: y1, tilt, cx: ucx, cz: ucz, px: cx, pz: cz, centerY: center[1], drops, ring: capPoly.map((q, i) => [q[0], y1 + ty(q[0], q[1]) - drop(i), q[1]]) };
+}
+
+function triNormalY(t) {
+  const ux = t[1][0] - t[0][0]; const uy = t[1][1] - t[0][1]; const uz = t[1][2] - t[0][2];
+  const vx = t[2][0] - t[0][0]; const vy = t[2][1] - t[0][1]; const vz = t[2][2] - t[0][2];
+  const nx = uy * vz - uz * vy; const ny = uz * vx - ux * vz; const nz = ux * vy - uy * vx;
+  return Math.abs(ny) / (Math.hypot(nx, ny, nz) || 1);
+}
+
+function triArea(t) {
+  const ux = t[1][0] - t[0][0]; const uy = t[1][1] - t[0][1]; const uz = t[1][2] - t[0][2];
+  const vx = t[2][0] - t[0][0]; const vy = t[2][1] - t[0][1]; const vz = t[2][2] - t[0][2];
+  return 0.5 * Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx);
 }
 
 function quad(acc, a, b, c, d, color, hint) {
@@ -610,18 +741,5 @@ function toGeometry(accs) {
   }
   geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   geometry.computeBoundingSphere();
-  return geometry;
-}
-
-function mergeBoxes(list) {
-  const pos = [];
-  for (const b of list) {
-    const g = new THREE.BoxGeometry(b.maxX - b.minX, b.h, b.maxZ - b.minZ).toNonIndexed();
-    g.translate((b.minX + b.maxX) / 2, b.h / 2, (b.minZ + b.maxZ) / 2);
-    pos.push(...g.attributes.position.array);
-    g.dispose();
-  }
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   return geometry;
 }

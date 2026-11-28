@@ -4,12 +4,13 @@ import * as THREE from 'three';
 import { rng, toonMaterial, inkMaterial, buildHull, TAU } from '../toon.js';
 
 // Darker teal conifer palette (reference 04): tips, body, inner shadow.
-const TIP = new THREE.Color('#3f7568');
-const BODY = new THREE.Color('#2b5b5d');
-const INNER = new THREE.Color('#173a3d');
-const WARM = new THREE.Color('#3f6a4c');
-const TRUNK = new THREE.Color('#5a3530');
-const WIDTH = 0.17;
+const TIP = new THREE.Color('#5a9482');
+const BODY = new THREE.Color('#3d7672');
+const INNER = new THREE.Color('#1f474b');
+const WARM = new THREE.Color('#4f7a55');
+const TRUNK = new THREE.Color('#4c3b3a');
+const WIDTH = 0.2;
+const OBSTACLE_WIDTH = 0.24;
 
 export function createForest({ root, layout, site, cliffs, gradient, rim, seed }) {
   const random = rng(seed * 53 + 11);
@@ -31,8 +32,8 @@ export function createForest({ root, layout, site, cliffs, gradient, rim, seed }
   for (const entry of layout.scenery) {
     if (entry.kind !== 'pine' || !Number.isFinite(entry.height)) continue;
     const radius = Number.isFinite(entry.radius) ? entry.radius : 0.35;
-    placed.push({ x: entry.x, z: entry.z, R: WIDTH * entry.height });
-    pine(full, entry.x, 0, entry.z, entry.height, false, { trunkR: radius * 0.6, footR: radius });
+    placed.push({ x: entry.x, z: entry.z, R: OBSTACLE_WIDTH * entry.height });
+    pine(full, entry.x, 0, entry.z, entry.height, false, { trunkR: Math.min(radius * 0.3, 0.03 * entry.height + 0.03), footR: radius, width: OBSTACLE_WIDTH });
   }
 
   // 1. Tops of mass A, at least 1.0 in from lane-facing edges.
@@ -101,7 +102,7 @@ export function createForest({ root, layout, site, cliffs, gradient, rim, seed }
     const tr0 = opts.trunkR ?? 0.04 * H;
     const tr1 = opts.trunkR ? opts.trunkR * 0.55 : 0.022 * H;
     if (opts.footR) foot(acc, x, y, z, tr0, opts.footR);
-    const trunkTop = 0.55 * H;
+    const trunkTop = 0.3 * H;
     for (let k = 0; k < 6; k++) {
       const a0 = (k / 6) * TAU;
       const a1 = ((k + 1) / 6) * TAU;
@@ -114,9 +115,9 @@ export function createForest({ root, layout, site, cliffs, gradient, rim, seed }
       tri(acc, p0, p2, p3, TRUNK, hint);
     }
     const tiers = simplified ? 4 : 7 + Math.floor(random() * 3);
-    const bottom = (simplified ? 0.24 : random.range(0.28, 0.34)) * H;
+    const bottom = (simplified ? 0.22 : random.range(0.16, 0.2)) * H;
     const topY = 0.9 * H;
-    const width = WIDTH * (simplified ? 1.15 : random.range(0.9, 1.08));
+    const width = (opts.width ?? WIDTH) * (simplified ? 1.15 : random.range(0.9, 1.08));
     // Dark inner cone blocks see-through.
     const innerR = 0.5 * width * H;
     for (let k = 0; k < 7; k++) {
@@ -203,7 +204,7 @@ export function createForest({ root, layout, site, cliffs, gradient, rim, seed }
       const out = [x + Math.cos(a) * trunkR * 1.9, y + 0.0, z + Math.sin(a) * trunkR * 1.9];
       const l = [x + Math.cos(a - 0.45) * trunkR * 0.9, y + 0.0, z + Math.sin(a - 0.45) * trunkR * 0.9];
       const r = [x + Math.cos(a + 0.45) * trunkR * 0.9, y + 0.0, z + Math.sin(a + 0.45) * trunkR * 0.9];
-      const top = [x + Math.cos(a) * trunkR * 0.8, y + trunkR * 1.6, z + Math.sin(a) * trunkR * 0.8];
+      const top = [x + Math.cos(a) * trunkR * 0.8, y + trunkR * 0.8, z + Math.sin(a) * trunkR * 0.8];
       tri(acc, l, out, top, TRUNK, [Math.cos(a - 0.6), 0.4, Math.sin(a - 0.6)]);
       tri(acc, out, r, top, TRUNK, [Math.cos(a + 0.6), 0.4, Math.sin(a + 0.6)]);
     }
@@ -228,8 +229,9 @@ export function createForest({ root, layout, site, cliffs, gradient, rim, seed }
 
   return {
     simpleMaterial: simpleMat,
-    update(fogColor) {
+    update(fogColor, lift = 0) {
       simpleMat.emissive.copy(fogColor).multiplyScalar(0.4);
+      mat.userData.u.uLift.value = lift;
     },
   };
 }

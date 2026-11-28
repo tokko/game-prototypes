@@ -88,6 +88,10 @@ export function createWorldView({ scene, layout }) {
   const look = {};
   const tmpLook = {};
   const sunColor = new THREE.Color();
+  const litTint = new THREE.Color();
+  const LIT_DUSK = new THREE.Color().setRGB(0.95, 0.8, 1.2);
+  const LIT_NIGHT = new THREE.Color().setRGB(0.6, 0.75, 1.9);
+  const LIT_DAY = new THREE.Color(1, 1, 1);
   const sunDir = new THREE.Vector3();
   let clock = 0;
 
@@ -117,9 +121,14 @@ export function createWorldView({ scene, layout }) {
     atmosphere.apply(look, { sunDir, sunColor, sunI, moonI, moonVis: p.night * (1 - p.dawn) });
     rim.color.value.copy(look.rim).multiplyScalar(look.rimS);
     rim.dir.value.copy(look.rimDir);
-    forest.update(look.fog);
+    forest.update(look.fog, 0.08 * p.night * (1 - p.dawn));
+    // Rock grade: tint only the direct (key) light on rock, so lit faces go
+    // moon-blue while hemisphere-lit shadow faces stay grey-navy.
+    if (p.phase === 'dawn') litTint.copy(LIT_NIGHT).lerp(LIT_DAY, p.dawn);
+    else litTint.copy(LIT_DUSK).lerp(LIT_NIGHT, p.night);
+    for (const m of [cliffs.material, ground.stoneMat, portal.slabMaterial]) m.userData.u.uLitTint.value.copy(litTint);
 
-    const lantern = p.phase === 'dawn' ? 6.5 * clamp(1 - p.elapsed / 6) : lerp(5, 6.5, p.night);
+    const lantern = p.phase === 'dawn' ? 3 * clamp(1 - p.elapsed / 6) : lerp(2.5, 3, p.night);
     dressing.update(clock, lantern);
     cliffs.update(clock);
     portal.update(snapshot, dt);
@@ -134,7 +143,7 @@ export function createWorldView({ scene, layout }) {
         const along = lerp(-7, 0, slide);
         s.position.copy(across).multiplyScalar(s.userData.offset).addScaledVector(sunGround, along);
         s.position.y = 0.04;
-        s.userData.mat.opacity = 0.35 * fade;
+        s.userData.mat.opacity = 0.14 * fade;
       }
       if (shaftT < 9 && random() < dt * 8) {
         const s = shafts[Math.floor(random() * shafts.length)];

@@ -86,7 +86,7 @@ export function createPortal({ root, layout, gradient, rim, seed, particles, eff
     const u = f - k;
     return [lerp(path[k][0], path[k + 1][0], u), lerp(path[k][1], path[k + 1][1], u)];
   };
-  const thornCount = 12;
+  const thornCount = 16;
   for (let n = 0; n < thornCount; n++) {
     const path = n % 2 ? left : right;
     const t = random.range(0.15, 0.95);
@@ -95,10 +95,10 @@ export function createPortal({ root, layout, gradient, rim, seed, particles, eff
     out.y += random.range(0.3, 0.8);
     out.z += random.range(-0.4, 0.4);
     out.normalize();
-    const len = random.range(0.35, 0.9) * (t > 0.7 ? 0.8 : 1);
+    const len = n < 5 ? random.range(0.9, 1.3) : random.range(0.35, 0.9) * (t > 0.7 ? 0.8 : 1);
     const r = lerp(0.36, 0.17, t) * 0.85;
     const start = new THREE.Vector3(x, y, 0).addScaledVector(out, r * 0.5);
-    parts.push({ geo: flat(taper(start.toArray(), start.clone().addScaledVector(out, len).toArray(), random.range(0.07, 0.11), 0.004, 4)), color: FRAME_DARK });
+    parts.push({ geo: flat(taper(start.toArray(), start.clone().addScaledVector(out, len).toArray(), random.range(0.1, 0.16), 0.004, 4)), color: FRAME_DARK });
   }
   for (let n = 0; n < 5; n++) {
     const path = n % 2 ? left : right;
@@ -110,12 +110,69 @@ export function createPortal({ root, layout, gradient, rim, seed, particles, eff
     parts.push({ geo: flat(taper(start.toArray(), start.clone().addScaledVector(inward, random.range(0.2, 0.34)).toArray(), 0.05, 0.003, 4)), color: FRAME });
   }
   const frameGeo = mergeParts(parts);
-  const frameMat = toonMaterial({ gradient, rim, rimStrength: 1 });
+  {
+    const inner = [...left.slice(1).map(([x, y]) => [x * 0.82, y * 0.94]), ...right.slice(1).reverse().map(([x, y]) => [x * 0.82, y * 0.94])];
+    const segDist = (px, py, a, b) => {
+      const dx = b[0] - a[0]; const dy = b[1] - a[1];
+      const t = clamp(((px - a[0]) * dx + (py - a[1]) * dy) / (dx * dx + dy * dy || 1));
+      return Math.hypot(px - (a[0] + dx * t), py - (a[1] + dy * t));
+    };
+    const pos = frameGeo.attributes.position;
+    const colAttr = frameGeo.attributes.color;
+    const glowAttr = frameGeo.attributes.aGlow;
+    const nrm = frameGeo.attributes.normal;
+    const ember = new THREE.Color('#f97e5c');
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i); const y = pos.getY(i); const z = pos.getZ(i);
+      if (z < -0.15 || y < 0.05) continue;
+      let d = Infinity;
+      for (let k = 0; k < inner.length - 1; k++) d = Math.min(d, segDist(x, y, inner[k], inner[k + 1]));
+      if (d > 0.16) continue;
+      const ix = -x; const iy = 1.6 - y;
+      const il = Math.hypot(ix, iy) || 1;
+      if ((nrm.getX(i) * ix + nrm.getY(i) * iy) / il < 0.35) continue;
+      colAttr.setXYZ(i, ember.r, ember.g, ember.b);
+      glowAttr.setX(i, 0.3 * (1 - d / 0.16) + 0.05);
+    }
+  }
+  const frameMat = toonMaterial({ gradient, rim, rimStrength: 0.5, glow: true });
   const frame = new THREE.Mesh(frameGeo, frameMat);
   frame.castShadow = true;
   frame.receiveShadow = true;
   frame.add(new THREE.Mesh(buildHull(frameGeo, 0.03), inkMaterial(0x12131f)));
   group.add(frame);
+  // Slate slabs gripping the outside of each pillar foot (tinted with the cliffs).
+  const slabParts = [];
+  for (const side of [-1, 1]) {
+    const count = 4 + Math.floor(random() * 3);
+    for (let k = 0; k < count; k++) {
+      const w = random.range(0.35, 0.65);
+      const d = random.range(0.35, 0.6);
+      const h = random.range(0.8, 2.2) * (1 - k * 0.08);
+      const g = new THREE.BoxGeometry(w, h, d, 1, 1, 1);
+      g.rotateY(random.range(-0.3, 0.3));
+      g.rotateZ(side * random.range(0.02, 0.12));
+      g.translate(side * random.range(1.7, 2.4), h / 2 - 0.05, -random.range(0.3, 0.7));
+      const fg = flat(g);
+      const n = fg.attributes.normal;
+      const cols = [];
+      const top = new THREE.Color('#8d97ab');
+      const body = new THREE.Color('#727c96').multiplyScalar(random.range(0.92, 1.06));
+      for (let i = 0; i < n.count; i++) {
+        const c = n.getY(i) > 0.7 ? top : body;
+        cols.push(c.r, c.g, c.b);
+      }
+      fg.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+      slabParts.push({ geo: fg });
+    }
+  }
+  const slabGeo = mergeParts(slabParts);
+  const slabMaterial = toonMaterial({ gradient, rim, rimStrength: 0.3, rimEdge: 0.8 });
+  const slabs = new THREE.Mesh(slabGeo, slabMaterial);
+  slabs.castShadow = true;
+  slabs.receiveShadow = true;
+  slabs.add(new THREE.Mesh(buildHull(slabGeo, 0.025), inkMaterial(0x12131f)));
+  group.add(slabs);
   const crackGeo = new THREE.BufferGeometry().setFromPoints(cracks);
   const crackMat = new THREE.LineBasicMaterial({ color: 0x8c3844, toneMapped: false });
   group.add(new THREE.LineSegments(crackGeo, crackMat));
@@ -147,10 +204,11 @@ void main(){
   float r = length(p);
   float ang = atan(p.y, p.x);
   float rr = r * (1.0 + 0.045 * sin(ang * 5.0 + uTime * 1.7) + 0.02 * sin(ang * 9.0 - uTime * 2.3));
-  float s = sin(3.0 * ang + 9.0 * log(rr + 0.08) - 2.2 * uTime * uSpin);
+  float s = sin(4.0 * ang + 12.0 * log(rr + 0.08) - 2.2 * uTime * uSpin);
   float band = s * 0.5 + 0.5;
-  vec3 v = band < 0.36 ? cDark : (band < 0.7 ? cMid : cLight);
-  v = mix(v, cCore, smoothstep(0.3, 0.06, rr));
+  vec3 v = mix(cDark, cMid, smoothstep(0.32, 0.4, band));
+  v = mix(v, cLight, smoothstep(0.66, 0.74, band));
+  v = mix(v, cCore, smoothstep(0.42, 0.08, rr));
   v = mix(v, cRim, smoothstep(0.62, 1.0, rr));
   v = mix(v, vec3(1.0, 0.96, 0.88), uWhite * smoothstep(0.42, 0.0, rr));
   v *= uGlow;
@@ -187,11 +245,11 @@ void main(){
   glow.renderOrder = 2;
   group.add(glow);
   const spillMat = additiveMaterial({ map: glowTex, color: 0xdb725f, opacity: 0 });
-  const spill = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 6.4).rotateX(-Math.PI / 2), spillMat);
-  spill.position.set(0, 0.03, 1.9);
+  const spill = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 4.4).rotateX(-Math.PI / 2), spillMat);
+  spill.position.set(0, 0.03, 1.4);
   spill.renderOrder = 1;
   group.add(spill);
-  const light = new THREE.PointLight(0xff6a3c, 3, 9, 2);
+  const light = new THREE.PointLight(0xff6a3c, 3, 3.5, 2);
   light.position.set(0, 1.4, 0.5);
   group.add(light);
 
@@ -284,9 +342,9 @@ void main(){
       open = easeOut(k);
       fissure = clamp(1 - k * 1.6);
       u.uGlow.value = 1 + 0.9 * Math.sin(Math.PI * clamp(k));
-      lightI = lerp(3, 16, easeOut(k)) * (1 + 0.4 * Math.sin(Math.PI * k));
-      glowLevel = lerp(0.12, 0.75, k);
-      spillLevel = lerp(0.15, 0.6, k);
+      lightI = lerp(3, 4.5, easeOut(k)) * (1 + 0.4 * Math.sin(Math.PI * k));
+      glowLevel = lerp(0.12, 0.45, k);
+      spillLevel = lerp(0.15, 0.35, k);
       emberRate = 10;
     } else if (mode === 'active') {
       open = 1;
@@ -294,9 +352,9 @@ void main(){
       u.uGlow.value = charge * (1 + 0.8 * pulse);
       u.uSpin.value = 1 + 0.6 * p;
       u.uWhite.value = clamp((p - 0.8) / 0.2) * 0.55;
-      lightI = 16 * (0.9 + 0.1 * flick) * (1 + 0.6 * pulse) * (0.85 + 0.15 * p);
-      glowLevel = 0.6 * charge + 0.3 * pulse;
-      spillLevel = 0.55 + 0.1 * p;
+      lightI = 4.5 * (0.9 + 0.1 * flick) * (1 + 0.6 * pulse) * (0.85 + 0.15 * p);
+      glowLevel = Math.min(0.45, 0.42 * charge + 0.2 * pulse);
+      spillLevel = 0.3 + 0.04 * p;
       emberRate = 7 + 5 * p;
     } else if (mode === 'closing') {
       const k = modeT;
@@ -305,8 +363,8 @@ void main(){
       dark = clamp(1 - (k - 0.5) / 0.5);
       u.uGlow.value = 1 + 0.5 * open;
       lightI = lerp(lightBase, 0, clamp(k / 1.5));
-      glowLevel = 0.6 * open;
-      spillLevel = 0.55 * clamp(1 - k / 1.2);
+      glowLevel = 0.45 * open;
+      spillLevel = 0.3 * clamp(1 - k / 1.2);
       crackCool = clamp(k / 1.5);
     } else {
       dark = 0; lightI = 0; crackCool = 1;
@@ -327,7 +385,7 @@ void main(){
     }
   }
 
-  return { update, ignite, collapse, textures, group };
+  return { update, ignite, collapse, textures, group, slabMaterial };
 }
 
 function taper(a, b, r0, r1, sides) {

@@ -673,7 +673,7 @@ export function createSimulation({ seed = 1 } = {}) {
       Math.hypot(Math.max(cliff.minX - point.x, 0, point.x - cliff.maxX), Math.max(cliff.minZ - point.z, 0, point.z - cliff.maxZ))));
     const { bounds, portal, playerSpawn } = layout;
     // Pines keep the middle of the pass open: off the road by 2.2 and out of the funnel between the rear-left mass and the near-right corner.
-    const inCentre = item => roadDistance(item) < 2.2
+    const inCentre = item => roadDistance(item) < 2.2 || item.z > -1
       || (item.x > -2 - item.radius - 0.3 && item.x < 2.2 + item.radius + 0.3 && item.z > -0.5 - item.radius - 0.3 && item.z < 1.6 + item.radius + 0.3);
     const atEdge = item => cliffDistance(item) - item.radius < 1.3
       || Math.min(item.x - bounds.minX, bounds.maxX - item.x, item.z - bounds.minZ, bounds.maxZ - item.z) - item.radius < 0.8;
@@ -686,8 +686,10 @@ export function createSimulation({ seed = 1 } = {}) {
       if (item.kind === 'pine') {
         if (inCentre(item)) return false;
         for (let y = 0; y <= item.height; y += 0.1) {
+          // Trunk below 0.3H, then a crown disc of radius 0.24H at each height, all projected by the camera sweep.
+          const reach = y >= 0.3 * item.height ? 0.24 * item.height : 0;
           const ground = { x: item.x - CANOPY_SWEEP * y, z: item.z - CANOPY_SWEEP * y };
-          if (roadDistance(ground) <= 0.9 || distance(ground, portal) <= 1.75) return false;
+          if (roadDistance(ground) <= 0.9 + reach || distance(ground, portal) <= 1.75 + reach) return false;
         }
       }
       return true;
@@ -708,8 +710,8 @@ export function createSimulation({ seed = 1 } = {}) {
       let placed = 0;
       for (let member = 0; member < size; member++) {
         for (let attempt = 0; attempt < 1500; attempt++) {
-          const height = pine ? 1.6 + random() * 1.2 : 0.5 + random() * 0.4;
-          const radius = pine ? 0.25 + (height - 1.6) / 1.2 * 0.2 : 0.3 + random() * 0.15;
+          const height = pine ? 3.2 + random() * 1.2 : 0.5 + random() * 0.4;
+          const radius = pine ? 0.3 + (height - 3.2) / 1.2 * 0.1 : 0.3 + random() * 0.15;
           const item = {
             id: `scenery-${layout.scenery.length}`, kind,
             x: anchor ? anchor.x + (random() - 0.5) * 3 : lerp(bounds.minX, bounds.maxX, random()),
@@ -717,7 +719,7 @@ export function createSimulation({ seed = 1 } = {}) {
             scale: pine ? height / 2.2 : radius / 0.35, yaw: random() * Math.PI * 2, radius, height,
             resource: pine ? 'wood' : 'stone', amount: pine ? 2 + Math.floor(random() * 3) : 1 + Math.floor(random() * 3),
           };
-          if (!fits(item, !pine ? 0.4 : anchor ? 0.1 : 0.8) || (pine && !anchor && !atEdge(item))) continue;
+          if (!fits(item, !pine ? 0.4 : 0.1) || (pine && !anchor && !atEdge(item))) continue;
           layout.scenery.push(item);
           nav.dirty = true;
           rebuildNavigation();
