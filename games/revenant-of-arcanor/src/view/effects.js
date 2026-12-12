@@ -16,30 +16,27 @@ function glass(opacity) {
   return new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity,side:T.DoubleSide,depthWrite:false,forceSinglePass:true});
 }
 function ward(parent,panels,base,direction,shine,glow,ghost) {
-  const rim=glass(.97);
-  rim.depthTest=false;
-  const edges=sculpt(parent,rim), panes=sculpt(parent,glass(ghost?.18:.26));
+  const rim=glass(ghost?.83:.96);
+  const edges=sculpt(parent,rim), panes=sculpt(parent,glass(ghost?.15:.24));
   const lean=V(direction.x,0,direction.z);
   for (const [i,panel] of panels.entries()) {
     const a=world(panel.from.x,panel.from.z,base+.04),b=world(panel.to.x,panel.to.z,base+.04);
-    const c=b.clone().add(V(0,i?1.33:1.94,0)).addScaledVector(lean,i?.09:.52);
-    const d=a.clone().add(V(0,i?1.94:1.33,0)).addScaledVector(lean,i?.52:.09);
-    panes.face([a,b,c,d],0x41e7ff);
-    for(const [p,q] of [[a,b],[b,c],[c,d],[d,a]])segment(edges,p,q,0x99faff,.016);
+    // Both panes rise from the same boundary used to intercept attacks.
+    // Only the upper seam projects forward, so the two faces stay legible in plan.
+    const c=b.clone().add(V(0,i?1.02:1.18,0)).addScaledVector(lean,i?-.08:.61);
+    const d=a.clone().add(V(0,i?1.18:1.02,0)).addScaledVector(lean,i?.61:-.08);
+    panes.face([a,b,c,d],i?0x389bcc:0x9befff);
+    for(const [p,q] of [[a,b],[b,c],[c,d],[d,a]])segment(edges,p,q,0x99faff,.012);
     if(!i) {
-      segment(edges,b,c,ice,.021);
-      glow(parent,...c,.62,cyan,1);
-      segment(edges,c.clone().add(V(0,-.074,0)),c,ice,.032,.011);
+      segment(edges,b,c,ice,.018);
+      glow(parent,...c,.29,cyan,.84);
     }
-    segment(edges,a,c,0xb6ffff,.004);
-    segment(edges,a.clone().lerp(d,.75),b.clone().lerp(c,.75),ice,.004);
+    segment(edges,a.clone().lerp(d,.12),b.clone().lerp(c,.12),ice,.004);
     for(const p of [a,b]) {
-      ring(edges,p,.092,cyan,.009,6);
-      segment(edges,p,p.clone().add(V(0,.17,0)),ice,.044,.002);
-      glow(parent,...p,.57,cyan,.84);
+      ring(edges,p,.076,cyan,.007,6);
+      segment(edges,p,p.clone().add(V(0,.105,0)),ice,.024,.002);
+      glow(parent,...p,.31,cyan,.68);
     }
-    const mid=a.clone().lerp(c,.5);
-    glow(parent,...mid,1.05,0x0ddfff,.16);
   }
   edges.build(false).renderOrder=6;
   panes.build(false);

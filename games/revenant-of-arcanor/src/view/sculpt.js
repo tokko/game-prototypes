@@ -14,6 +14,7 @@ export function joint(parent, x = 0, y = 0, z = 0) {
 export function sculpt(parent, material) {
   const vertices = [], colors = [], indices = [];
   const c = new T.Color(), q = new T.Quaternion(), up = V(0, 1, 0);
+  const smooth = material.flatShading === false;
   function point(p, tint) {
     vertices.push(...p);
     c.set(tint);
@@ -24,6 +25,18 @@ export function sculpt(parent, material) {
     const start = vertices.length / 3;
     for (const v of p) point(v, tint);
     for (let i = 2; i < p.length; i++) indices.push(start, start + i - 1, start + i);
+  }
+  // Neighbouring cloth and hair samples share normals within a panel. A new
+  // panel starts a crease, so a lapel or a turned hem keeps its sharp edge.
+  function surface(cols, rows, sample, tint, wrap = false) {
+    const start = vertices.length / 3, stride = wrap ? cols : cols + 1;
+    for (let j = 0; j <= rows; j++) for (let i = 0; i < stride; i++) {
+      const u = i / cols, v = j / rows;
+      point(sample(u, v), typeof tint === 'function' ? tint(u, v) : tint);
+      if (!j || i === cols) continue;
+      const a = start + (j - 1) * stride + i, b = a + 1 - (i + 1 === stride ? stride : 0);
+      indices.push(a, b, a + stride, b, b + stride, a + stride);
+    }
   }
   function bands(rows, tint, sides = 10, transform = null, offset = 0) {
     // Each ring is [height, x-radius, z-radius, x-offset, z-offset, optional color].
@@ -41,8 +54,18 @@ export function sculpt(parent, material) {
         indices.push(a, b, a + sides, b, b + sides, a + sides);
       }
     });
-    const last = start + (rows.length - 1) * sides;
-    for (let i = 2; i < sides; i++) indices.push(start, start + i, start + i - 1, last, last + i - 1, last + i);
+    let first = start, last = start + (rows.length - 1) * sides;
+    if (smooth) {
+      // Isolate both cap fans from the profile. Otherwise the vertex at the
+      // fan origin pulls the lighting of the whole seam toward the cap.
+      first = vertices.length / 3;
+      for (const index of [start, last]) {
+        vertices.push(...vertices.slice(index * 3, (index + sides) * 3));
+        colors.push(...colors.slice(index * 3, (index + sides) * 3));
+      }
+      last = first + sides;
+    }
+    for (let i = 2; i < sides; i++) indices.push(first, first + i, first + i - 1, last, last + i - 1, last + i);
   }
   function box(x, y, z, w, h, d, tint, yaw = 0) {
     const a = Math.sin(yaw), b = Math.cos(yaw);
@@ -69,12 +92,13 @@ export function sculpt(parent, material) {
     geometry.setAttribute('position', new T.Float32BufferAttribute(vertices, 3));
     geometry.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
     geometry.setIndex(indices);
+    if (smooth) geometry.computeVertexNormals();
     const mesh = new T.Mesh(geometry, material);
     mesh.castShadow = mesh.receiveShadow = shadow;
     parent.add(mesh);
     return mesh;
   }
-  return {face, bands, box, rod, oval, build};
+  return {face, surface, bands, box, rod, oval, build};
 }
 
 export function paint(width, height, render) {

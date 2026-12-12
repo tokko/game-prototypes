@@ -9,13 +9,14 @@ export function createScene(canvas, layout) {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled=true;
   renderer.shadowMap.type=T.PCFShadowMap;
-  const scene=new T.Scene(), camera=new T.OrthographicCamera(-5,5,6,-6,.05,60);
-  scene.background=new T.Color(0x514f7c);
-  scene.fog=new T.Fog(0x514f7c,25,42);
+  const scene=new T.Scene(), camera=new T.PerspectiveCamera(32,1,.5,80);
+  const distance=23;
+  scene.fog=new T.Fog(0x736794,distance+4.55,distance+27);
   const mat=new T.MeshPhongMaterial({vertexColors:true,flatShading:true,side:T.DoubleSide,shininess:12,specular:0x161427});
+  const costumes=new T.MeshPhongMaterial({vertexColors:true,side:T.DoubleSide,shininess:23,specular:0x30293c});
   const shine=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
   const halo=haloTexture();
-  const shared=new Set([mat,shine,halo]);
+  const shared=new Set([mat,costumes,shine,halo]);
   function glow(parent,x,y,z,size,color,opacity) {
     const sprite=new T.Sprite(new T.SpriteMaterial({map:halo,color,opacity,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));
     sprite.position.set(x,y,z);
@@ -23,9 +24,9 @@ export function createScene(canvas, layout) {
     parent.add(sprite);
     return sprite;
   }
-  scene.add(new T.HemisphereLight(0xffefff,0xb7aedf,1.53));
-  const key=new T.DirectionalLight(0xffe3c2,1.79);
-  key.position.set(-1.5,12,8);
+  scene.add(new T.HemisphereLight(0xd8ddff,0xa698c7,1.28));
+  const key=new T.DirectionalLight(0xffe1c7,2.1);
+  key.position.set(-3.5,10,7.5);
   key.target.position.set(3.5,0,5.5);
   key.castShadow=true;
   Object.assign(key.shadow.camera,{left:-7.9,right:7.9,bottom:-8.1,top:8.1,near:.5,far:23});
@@ -33,7 +34,7 @@ export function createScene(canvas, layout) {
   key.shadow.bias=-.0005;
   key.shadow.normalBias=.018;
   scene.add(key,key.target);
-  const rim=new T.DirectionalLight(0xb8deff,1.26);
+  const rim=new T.DirectionalLight(0xc5deff,1.32);
   rim.position.set(6,5,-10);
   scene.add(rim);
 
@@ -52,20 +53,23 @@ export function createScene(canvas, layout) {
     if(!w||!h||w===width&&h===height)return;
     width=w; height=h;
     renderer.setSize(w,h,false);
-    const aspect=w/h, yaw=.085;
-    const pitch=T.MathUtils.clamp(Math.asin(Math.min(.96,(9.28/aspect-3.23)/12)),.48,.92);
-    const vertical=Math.max(9.28/aspect,Math.sin(pitch)*12.25+Math.cos(pitch)*3.25+.8);
-    const center=V(3.55,1.98,5.31);
+    const aspect=w/h, yaw=.105;
+    const pitch=T.MathUtils.clamp((8.8/aspect-3.65)/12,.49,.785);
+    const vertical=Math.max(8.86/aspect,Math.sin(pitch)*12.35+Math.cos(pitch)*3.5+1.15)
+      +T.MathUtils.smoothstep(aspect,.79,1.04)*.84;
+    const center=V(3.25,1.68,5.86);
     const dir=V(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
-    camera.position.copy(center).addScaledVector(dir,22);
+    camera.position.copy(center).addScaledVector(dir,distance);
     camera.lookAt(center);
-    Object.assign(camera,{top:vertical/2,bottom:-vertical/2,left:-vertical*aspect/2,right:vertical*aspect/2});
+    camera.aspect=aspect;
+    camera.fov=T.MathUtils.radToDeg(2*Math.atan(vertical/(2*distance)));
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
     for(const actor of actors.values()) fitLabel(actor);
   }
   function fitLabel(actor) {
-    const w=T.MathUtils.clamp((camera.right-camera.left)*81/width,1.58,2.1);
+    const depth=-actor.root.position.clone().applyMatrix4(camera.matrixWorldInverse).z;
+    const w=T.MathUtils.clamp(2*depth*Math.tan(T.MathUtils.degToRad(camera.fov*.5))*81/height,1.42,2.24);
     actor.label.scale.set(w,w*108/320,1);
     actor.label.position.y=1.4*actor.size+.3/Math.cos(camera.rotation.x);
   }
@@ -97,7 +101,7 @@ export function createScene(canvas, layout) {
   }
   function place(unit) {
     if(!actors.has(unit.id)) {
-      const actor=makeActor(scene,unit.id,mat,shine,glow);
+      const actor=makeActor(scene,unit.id,costumes,shine,glow);
       actor.model.userData.actorId=unit.id;
       const shadow=new T.Mesh(new T.PlaneGeometry(1.32,.82),new T.MeshBasicMaterial({map:halo,color:0x20172e,opacity:.93,transparent:true,depthWrite:false}));
       shadow.rotation.x=-Math.PI/2;
@@ -109,7 +113,7 @@ export function createScene(canvas, layout) {
     a.unit=unit;
     a.root.visible=!unit.escaped;
     a.root.position.copy(pos(unit));
-    a.model.rotation.y=({silas:1.45,nilia:unit.x>3.5?-1.35:1.38,sylvara:1.26,lirien:unit.side==='party'?1.91:-.91,vask:-.34,mercurial:-1.02,mook1:.42,mook2:-.57})[unit.id];
+    a.model.rotation.y=({silas:1.08,nilia:unit.x>3.5?-1.42:1.55,sylvara:1.26,lirien:unit.side==='party'?1.91:-1.03,vask:-.16,mercurial:-1.14,mook1:.35,mook2:-.35})[unit.id];
     a.setPose(unit.hp>0?'idle':'fall',1);
     const stamp=[unit.hp,unit.side,unit.mindSeized,unit.stunned,unit.offBalance,unit.blinded,unit.id===selectedId].join('|');
     if(a.stamp!==stamp) {
@@ -161,6 +165,7 @@ export function createScene(canvas, layout) {
     cancelAnimationFrame(loop);
     observer.disconnect();
     key.shadow.dispose();
+    scene.background.dispose();
     release(scene,shared);
     for(const asset of shared)asset.dispose();
     renderer.dispose();
