@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#131422">
+  <link rel="icon" href="data:,">
+  <title>Arcane Duel</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/" } }
+  </script>
+</head>
+<body>
+  <main id="arena" aria-label="Arcane Duel arena">
+    <canvas id="duel" tabindex="0" aria-label="Third-person arcane duel"></canvas>
+    <section id="hud" aria-label="Combat status">
+      <div id="lock-on" aria-label="Enemy attack and selected defense lines">
+        <span id="guard-left" class="guard-line line-left" title="Left line">‹</span>
+        <span id="guard-high" class="guard-line line-high" title="High line">⌃</span>
+        <span id="guard-right" class="guard-line line-right" title="Right line">›</span>
+      </div>
+
+      <div id="vitals" aria-label="Mana">
+        <div class="mana-dial" aria-hidden="true">
+          <div class="mana-dial-core"><span class="sigil">✦</span></div>
+          <span class="mana-tick tick-north"></span>
+          <span class="mana-tick tick-south"></span>
+          <span class="mana-tick tick-east"></span>
+          <span class="mana-tick tick-west"></span>
+        </div>
+        <div class="mana-readout">
+          <span class="label">ARCANA</span>
+          <span id="mana-value">100</span>
+          <meter id="mana" min="0" max="100" value="100" aria-label="Mana">100%</meter>
+        </div>
+        <div id="runes" aria-live="polite" aria-label="Prepared spell"></div>
+        <div id="mana-help" class="resource-hint">MANA</div>
+      </div>
+
+      <div id="status" aria-live="polite"></div>
+      <div id="spacing"></div>
+      <div id="combat-feedback" role="status"></div>
+      <div id="incoming" hidden></div>
+      <div id="aim-zone" aria-hidden="true"></div>
+
+      <details id="controls" open>
+        <summary aria-label="Show or hide controls">CONTROLS <span class="help-mark">?</span></summary>
+        <div class="control-list">
+          <span><kbd>W A S D</kbd> MOVE</span>
+          <span><kbd>← ↑ →</kbd> Match the incoming line to parry with your sword</span>
+          <span><kbd>SPACE</kbd> Brace your sword against melee strikes from any line</span>
+          <span><kbd>CLICK</kbd> ATTACK · <kbd>Q</kbd> THRUST AT AIMED ZONE</span>
+          <span><kbd>SHIFT</kbd> Ward against blades and projectiles using mana</span>
+          <span><kbd>CLICK</kbd> Riposte after a parry · <kbd>X</kbd> Follow up on a successful spell counter</span>
+          <span><kbd>1</kbd> Spark interrupts · <kbd>2</kbd> Force opens guard · <kbd>3</kbd> Frost slows footwork</span>
+          <span>Hold <kbd>C</kbd> + tap runes to compose a spell. Release <kbd>C</kbd> to cast.</span>
+          <span><kbd>RIGHT CLICK</kbd> / <kbd>E</kbd> COUNTER</span>
+          <span>Hold <kbd>F</kbd> to draw, aim with the mouse, release <kbd>F</kbd> to fire · <kbd>R</kbd> Reload</span>
+          <span><kbd>G</kbd> ACCEPT SURRENDER · <kbd>T</kbd> EXECUTE</span>
+          <span><kbd>ESC</kbd> Pause and review controls</span>
+          <button id="begin" disabled>Begin duel</button>
+        </div>
+      </details>
+
+      <div id="weapon-status" aria-label="Flintlock pistol, loaded">
+        <svg class="pistol-mark" viewBox="0 0 52 28" aria-hidden="true">
+          <path d="M4 7h27l9 4h7v7h-8l-5-3h-9l-3 8h-6l1-8H8l-4-4z" fill="currentColor"/>
+          <path d="M22 15l-3 9m11-17V5m8 6V7" fill="none" stroke="#32243b" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span class="weapon-label">FLINTLOCK</span>
+        <span id="pistol-charge" aria-label="Loaded">●</span>
+      </div>
+
+      <div id="prompt" aria-live="assertive"></div>
+      <div id="result" hidden>
+        <span id="result-text"></span>
+        <button id="restart">FIGHT AGAIN</button>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

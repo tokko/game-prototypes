@@ -231,11 +231,21 @@ export function buildWorld(scene) {
   }
 
   // ---- windows and houses ---------------------------------------------------------------
-  // `open` (the lodge): the lower sash is pushed up, so only the upper half is glazed; behind the open gap is a dim room
-  // (a painted backing, the sobbing woman's billboard is hung in the group in front of it) and half a curtain.
+  const recessDepth = 0.36;
+  function windowRecess(slab, left, right, height, face, x, y) {
+    const lo = x - 0.46, hi = x + 0.46, bottom = y - 0.66, top = y + 0.66;
+    const strip = (x0, x1, y0, y1) => slab(x1 - x0, y1 - y0, recessDepth,
+      (x0 + x1) / 2, (y0 + y1) / 2, face - recessDepth / 2);
+    strip(left, lo, 0, height);
+    strip(hi, right, 0, height);
+    strip(lo, hi, 0, bottom);
+    strip(lo, hi, top, height);
+  }
+
+  // The lodge's lower sash is open. The room backing and half curtain sit behind its opening.
   function anchorWindow(id, zone, base, lx, ly, lz, open = false) {
     const g = new THREE.Group(); g.matrixAutoUpdate = false; g.matrix.copy(base).multiply(mx(lx, ly, lz));
-    const curtain = new THREE.Mesh(new THREE.PlaneGeometry(0.84, 1.24), open ? M.room : M.curtain); curtain.position.z = 0.03;
+    const curtain = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 1.32), open ? M.room : M.curtain); curtain.position.z = -recessDepth + 0.015;
     const glass = new THREE.Mesh(open ? new THREE.PlaneGeometry(0.9, 0.42) : new THREE.PlaneGeometry(0.9, 1.3), M.glass); glass.position.set(0, open ? 0.44 : 0, 0.09); glass.renderOrder = 2;
     g.add(curtain, glass);
     const fr = (w, h, x, y, z = 0.07, d = 0.14) => { const m = new THREE.Mesh(box(w, h, d), M.frame); m.position.set(x, y, z); g.add(m); };
@@ -316,7 +326,15 @@ export function buildWorld(scene) {
     const hb = frame(s).multiply(mx(cx, 0, 0, -side * (Math.PI / 2 - turn), 1, 1, 1, 0, lean));
     const L = placed(hb, B.houses);
     const lower = jet ? 3.0 : h;
-    L(box(w, lower, d), wall, 0, lower / 2, 0);
+    const nCol = w >= 8 ? 3 : w >= 5.5 ? 2 : 1, step = w / (nCol + 0.4);
+    const xs = Array.from({ length: nCol }, (_, i) => (i - (nCol - 1) / 2) * step);
+    const doorI = door === 'none' ? -1 : nCol === 1 ? 0 : 1;
+    const anchorI = xs.findIndex((_, i) => i !== doorI);
+    if (anchor && anchorI >= 0) {
+      L(box(w, lower, d - recessDepth), wall, 0, lower / 2, -recessDepth / 2);
+      windowRecess((ww, hh, dd, x, y, z) => L(box(ww, hh, dd), wall, x, y, z),
+        -w / 2, w / 2, lower, d / 2, xs[anchorI], anchorY);
+    } else L(box(w, lower, d), wall, 0, lower / 2, 0);
     let W = w, D = d, zc = 0, fzU = d / 2;
     const fz = d / 2;
     if (jet) { // the upper floor overhangs the street
@@ -327,9 +345,6 @@ export function buildWorld(scene) {
     }
     roofs[kind]((g, m, x, y, z, ...r) => L(g, m, x, y, z + zc, ...r), { w: W, d: D, h, rise, roof, wall });
 
-    const nCol = w >= 8 ? 3 : w >= 5.5 ? 2 : 1, step = w / (nCol + 0.4);
-    const xs = Array.from({ length: nCol }, (_, i) => (i - (nCol - 1) / 2) * step);
-    const doorI = door === 'none' ? -1 : nCol === 1 ? 0 : 1;
     const winY = 1.8;
     const shutter = (x, y, z) => { if (rand() > shutters) return; const sd = rand() < 0.5 ? -1 : 1; L(box(0.42, 1.2, 0.04), M.timber, x + sd * 0.62, y, z + 0.1, sd * (0.4 + rand() * 0.9)); };
     const win = (key, x, y, z) => {
@@ -337,7 +352,6 @@ export function buildWorld(scene) {
       if (boards.includes(key)) for (let k = 0; k < 3; k++) L(box(1.25, 0.14, 0.05), M.timber, x + (rand() - 0.5) * 0.12, y - 0.42 + k * 0.42, z + 0.04, 0, 1, 1, 1, 0, (rand() - 0.5) * 0.45);
       else shutter(x, y, z);
     };
-    const anchorI = xs.findIndex((_, i) => i !== doorI);
     xs.forEach((x, i) => {
       if (i === doorI) return;
       if (anchor && i === anchorI) anchorWindow(anchor, zone, hb, x, anchorY, fz, openWindow); else win(`g${i}`, x, winY, fz + 0.02);
@@ -721,14 +735,18 @@ export function buildWorld(scene) {
 
   const mid = -17;   // manor block: x -17.4..17, z 0..-34 in the door frame
   const hallLamp = (() => { const l = world(frame(DS), 0, 3.45, -3.6); return addLamp({ id: 'estate-hall-lamp', zone: 'estate', pos: l, range: 18, intensity: 38, halo: 4 }); })();
-  const landingLamp = addLamp({ id: 'estate-landing-lamp', zone: 'estate', pos: world(frame(DS), -3.0, 3.6, -12.4), range: 12, intensity: 20, halo: 1.8, on: false });
+  const landingLamp = addLamp({ id: 'estate-landing-lamp', zone: 'estate', pos: world(frame(DS), -3.0, 3.6, -12.4), range: 12, intensity: 6, halo: 1.8, on: false });
   let landingHead = null;
   { // manor: solid shell seen from outside (its faces cull from inside), facade, doorway, roof
     const f = at(DS), bx = (w, h, d, x, y, z, m = M.plaster) => f(box(w, h, d), m, x, y, z);
     const dep = 34;
     // facade slabs with the doorway cut out; the other three walls are single outward-facing planes (culled from inside,
     // so the hall and corridor strips below are what the player sees)
-    bx(15.85, WH, 0.6, -9.475, WH / 2, -0.3); bx(15.45, WH, 0.6, 9.275, WH / 2, -0.3); bx(3.1, WH - 3.3, 0.6, 0, 3.3 + (WH - 3.3) / 2, -0.3);
+    bx(15.85, WH, 0.6 - recessDepth, -9.475, WH / 2, -(0.6 + recessDepth) / 2);
+    bx(15.45, WH, 0.6 - recessDepth, 9.275, WH / 2, -(0.6 + recessDepth) / 2);
+    windowRecess(bx, -17.4, -1.55, WH, 0, -6, 2.1);
+    windowRecess(bx, 1.55, 17, WH, 0, 6, 2.1);
+    bx(3.1, WH - 3.3, 0.6, 0, 3.3 + (WH - 3.3) / 2, -0.3);
     f(plane(dep, WH), M.plaster, -17.4, WH / 2, mid, -Math.PI / 2); f(plane(dep, WH), M.plaster, 17, WH / 2, mid, Math.PI / 2); f(plane(34.4, WH), M.plaster, -0.2, WH / 2, -dep, Math.PI);
     f(gable(dep + 1.6, 4.5, 36), M.slate, -0.2, WH, mid, Math.PI / 2);
     f(gable(15, 6, dep + 1.6), M.slate, 0, WH - 1, mid);

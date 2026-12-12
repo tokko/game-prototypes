@@ -317,6 +317,7 @@ export class Game {
   // ---- weapon / impact hooks ----
   onCannonFired(def, pos, dir) {
     this.stats.shots++;
+    this.enemies.startHillDuel(this.tank);
     const inOptics = this.optics.amount > 0.5;
     this.muzzleFx.fire(pos, dir, inOptics ? 0.3 : 1);
     this.addTrauma(inOptics ? 0.4 : 0.6);

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#183247">
+  <title>Skyship Duel</title>
+  <style>
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #183247; }
+    #world, #quarterdeck { position: fixed; inset: 0; }
+    #world canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+    #world canvas:active { cursor: grabbing; }
+    #quarterdeck { pointer-events: none; }
+    #boot { position: fixed; inset: 0; display: grid; place-items: center; margin: 0;
+      color: #f6e5bf; font: 1.1rem Georgia, serif; pointer-events: none; }
+    #boot[hidden] { display: none; }
+  </style>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./hud.css">
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+  </script>
+</head>
+<body>
+  <div id="world" aria-hidden="true"></div>
+  <main id="quarterdeck" aria-label="Quarterdeck controls"></main>
+  <p id="boot" role="status">Preparing the quarterdeck…</p>
+  <script type="module">
+    import('./main.js').catch(error => {
+      console.error(error);
+      document.getElementById('boot').textContent = 'The quarterdeck could not load. Reload the page to try again.';
+    });
+  </script>
+</body>
+</html>

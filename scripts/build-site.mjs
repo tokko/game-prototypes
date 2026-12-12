@@ -19,7 +19,7 @@ const GAMES = [
     include: [
       'index.html',
       ...readdirSync(G('fogbound-walk')).filter((f) => extname(f) === '.js'),
-      'assets/fleshbeast.glb', 'assets/fleshbeast_anim_v6.glb', 'assets/refmatch', 'assets/refmatch2',
+      'assets/fleshbeast.glb', 'assets/fleshbeast_anim_v6.glb', 'assets/refmatch', 'assets/refmatch2', 'assets/procedural',
     ],
   },
   {
@@ -28,6 +28,13 @@ const GAMES = [
   },
   { id: 'tank-combat', src: G('tank-combat'), vite: true, corner: 'bottom-center' },
   { id: 'revenant-of-arcanor', src: G('revenant-of-arcanor'), include: ['index.html', 'style.css', 'src', 'assets/animations/quaternius.js', 'assets/portraits'], corner: 'top-left' },
+  { id: 'arcane-duel', src: G('arcane-duel'), include: ['index.html', 'style.css', 'src', 'assets/hero/motion', 'assets/hero/LICENSE-motion.txt', 'assets/hero/LICENSE-motion-2.txt', 'assets/visual-hero', 'assets/roster', 'assets/unirig-characters', 'assets/unirig-props', '.dream-loop/hero-fidelity/heroine.glb', '.dream-loop/soldier-fidelity/soldier.glb'], corner: 'top-left' },
+  { id: 'demon-siege', src: G('demon-siege/prototype'), include: ['index.html', 'style.css', 'src'], corner: 'top-left' },
+  { id: 'halcyon-drift-orbital', src: G('halcyon-drift/prototype'), include: ['index.html', 'style.css', 'src'], corner: 'bottom-center' },
+  { id: 'necromancer', src: G('necromancer'), vite: true, corner: 'top-left' },
+  { id: 'psychic-time-breachers', src: G('psychic-time-breachers'), include: ['index.html', 'style.css', 'main.js', 'simulation.js', 'world.js'], corner: 'top-left' },
+  { id: 'skyship-duel', src: G('skyship-duel'), include: ['index.html', 'hud.css', 'hud.js', 'main.js', 'combat-audio.js', 'ships.js', 'sim.js', 'landscape.js', 'world-model.js', 'assets'], corner: 'top-left' },
+  { id: 'transforming-mech', src: G('transforming-mech'), include: ['index.html', 'main.js', 'mech.js', 'simulation.js', 'world.js', 'assets'], corner: 'top-left' },
 ];
 
 const CORNERS = {

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Psychic-Time Breachers</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js" } }
+  </script>
+</head>
+<body>
+  <main>
+    <canvas id="view" aria-label="First-person view of the breach"></canvas>
+    <header>
+      <div id="operator"></div>
+      <div id="objective"></div>
+      <div id="roster"></div>
+    </header>
+    <div id="reticle" aria-hidden="true"></div>
+    <div id="warning" role="status"></div>
+    <div id="feedback" role="status"></div>
+    <footer><span id="prompt"></span><span id="pulse"></span></footer>
+    <div id="wash" aria-hidden="true"></div>
+    <section id="overlay" aria-labelledby="heading">
+      <div class="panel">
+        <h1 id="heading">Psychic-Time Breachers</h1>
+        <p id="description">Death sends you back to the entrance. The next operator inherits your foresight. Line up shots through walls and save your past selves.</p>
+        <div id="choices"><button id="enter">Begin as Point</button></div>
+        <p class="controls">WASD move · Mouse aim · Click fire · E interact · Q pulse · R rewind · Esc pause</p>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="./main.js?v=6"></script>
+</body>
+</html>

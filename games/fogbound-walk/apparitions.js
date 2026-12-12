@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import * as P from './path.js';
 import * as T from './textures.js';
+import { createApparitionModels } from './apparition-models.js';
 
 const rnd = (a, b) => a + Math.random() * (b - a);
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -75,6 +76,8 @@ export function createApparitions(game, host) {
   const fogTr = (d, k = 1) => Math.exp(-((d * scene.fog.density * k) ** 2));
   const q = new THREE.Quaternion();
   const mat = (map, o = {}) => new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, ...o });
+  const models = createApparitionModels();
+  const art = (name, folder) => models.art(name, T.apparitionTex(name, folder));
   const faceCamera = (obj) => { obj.rotation.y = Math.atan2(camera.position.x - obj.position.x, camera.position.z - obj.position.z); };
 
   // ---- timers (run on the director's clock, so they pause with the game) ----------------------
@@ -261,9 +264,9 @@ export function createApparitions(game, host) {
 
   // ---- 2. pale woman behind a window pane --------------------------------------------------------
   const woman = (() => {
-    const maps = [T.apparitionTex('woman_far'), T.apparitionTex('woman_near')];   // per stage; the near one has the hand on the pane
+    const maps = [art('woman_far'), art('woman_near')];   // per stage; the near one has the hand on the pane
     const m = mat(maps[0], { opacity: 0.9 });
-    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.99), m); mesh.renderOrder = 1; mesh.visible = false; scene.add(mesh);
+    const mesh = models.visual(0.62, 0.99, m, { front: 0.015, depth: 0.33, fill: 0.38, offset: [0.045, 0, 0] }); mesh.renderOrder = 1; mesh.visible = false; scene.add(mesh);
     const stages = [{ s: 1.0, dy: -0.2, rz: 0, op: 0.9 }, { s: 1.18, dy: -0.12, rz: 0.04, op: 1.0 }]; // [far from the glass, close to it]
     let anchor = null, st = 0;
     const apply = () => {
@@ -288,13 +291,13 @@ export function createApparitions(game, host) {
   // from the camera's view of the cover every frame, so the cover keeps occluding it while the billboard turns.
   const creature = (() => {
     const grp = new THREE.Group(); grp.visible = false;
-    const body = new THREE.Mesh(new THREE.PlaneGeometry(1.30, 2.60), mat(T.apparitionTex('beast_body'), { opacity: 1 })); body.position.y = 1.30; body.renderOrder = 1;   // after the lamp halos (order 0), so a halo behind the body silhouettes it
-    const hand = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.5), mat(T.apparitionTex('beast_hand'), { opacity: 1 }));
+    const body = models.visual(1.30, 2.60, mat(art('beast_body'), { opacity: 1 })); body.position.y = 1.30; body.renderOrder = 1;
+    const hand = models.visual(0.5, 0.5, mat(art('beast_hand'), { opacity: 1 }));
     hand.position.set(CREATURE_EDGE - CREATURE_LAT - 0.25, 1.25, CREATURE_DEPTH + 0.8); hand.renderOrder = 2;   // right edge on the stone's edge, just in front of its face
     const E = T.eyesTex();
     const em = mat(E.tex, { blending: THREE.AdditiveBlending, fog: false, opacity: 0 });
-    const eyes = new THREE.Mesh(new THREE.PlaneGeometry(0.50, 0.125), em); eyes.position.set(-0.29, 1.70, 0.03); eyes.rotation.z = -0.21; eyes.renderOrder = 3;   // on the skull
-    grp.add(body, hand, eyes); scene.add(grp);
+    const eyes = new THREE.Mesh(new THREE.PlaneGeometry(0.50, 0.125), em); eyes.position.set(-0.29, 0.40, 0.03); eyes.rotation.z = -0.21; eyes.renderOrder = 3;
+    body.attachEyes(eyes); grp.add(body, hand); scene.add(grp);
     let hold = 0, isNoticed = false, step = -1, cover = null;
     const seat = (a, out) => { // behind the cover, offset toward the path side
       const dx = a.pos.x - camera.position.x, dz = a.pos.z - camera.position.z, d = Math.hypot(dx, dz) || 1, ux = dx / d, uz = dz / d;
@@ -331,12 +334,12 @@ export function createApparitions(game, host) {
   const figure = (() => {
     const grp = new THREE.Group(); grp.visible = false;   // the door-frame pose: local x right, z toward the court
     const sg = new THREE.Group(); sg.visible = false;     // the billboarded stand pose
-    const mk = (name, w, h) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat(T.apparitionTex(name), { opacity: 0.95 })); o.visible = false; o.renderOrder = 1; return o; };   // after the lamp halos, so they silhouette the figure
-    const lean = mk('figure_lean', 1.4, 2.8), post = mk('figure_hand', 0.4, 0.4), stand = mk('figure_stand', 1.4, 2.8);
+    const mk = (name, w, h, options) => { const o = models.visual(w, h, mat(art(name), { opacity: 0.95 }), options); o.visible = false; o.renderOrder = 1; return o; };
+    const lean = mk('figure_lean', 1.4, 2.8, { offset: [0.082, -0.12, 0], fill: 0.22, mappedFill: true }), post = mk('figure_hand', 0.4, 0.4), stand = mk('figure_stand', 1.4, 2.8);
     lean.scale.setScalar(DOOR_LEAN_S); lean.position.set(DOOR_LEAN_LEFT + 0.7 * DOOR_LEAN_S, 1.4 * DOOR_LEAN_S + DOOR_LEAN_UP, -0.65);   // just inside the wall
     post.position.set(-1.6, 2.0, 0.29); post.renderOrder = 2;   // right edge on the post's inner edge, on its front face
     stand.position.y = 1.4;
-    post.material.color.setScalar(DOOR_LEAN_HAND_GAIN);   // the lean itself stays unlit: a dark silhouette against the hall glow
+    post.material.color.setScalar(DOOR_LEAN_HAND_GAIN);   // keep the separate hand readable against the frame
     grp.add(lean, post); sg.add(stand); scene.add(grp, sg);
     let isDoor = false, standing = true;
     const inDoor = (a, x, y, z) => { const p = P.pointAt(a.s); return new V3(p.x + p.rx * x - p.tx * z, y, p.z + p.rz * x - p.tz * z); };   // door-frame local -> world
@@ -371,7 +374,7 @@ export function createApparitions(game, host) {
   // crossers); it enforces the director's rules itself through `host` (observe, gaze, deny, denyDark, tension): sound before
   // sight, change only while unobserved (the sobbing woman's head is the one stated exception), no clean lingering look.
   // actor api: busy, result, start(spec) -> bool, release() (the beat's window is over), update(dt), status().
-  const T2 = (n) => T.apparitionTex(n, 'round2');
+  const T2 = (n) => art(n, 'round2');
   const D2R = Math.PI / 180, cosCross = Math.cos(CROSS_GAZE_DEG * D2R);
   const R = {};
   const _f = new V3(), _e = new V3(), _d = new V3(), rc = new THREE.Raycaster();
@@ -391,7 +394,7 @@ export function createApparitions(game, host) {
   R.angel = (() => {
     const maps = [0, 1, 2, 3].map((i) => T2(`angel_${i}`));
     const m = mat(maps[0], { opacity: 1 });
-    const body = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 2.0), m); body.position.y = 1.0; body.renderOrder = 1;   // bottom edge on the ground
+    const body = models.visual(0.9, 2.0, m); body.position.y = 1.0; body.renderOrder = 1;
     const grp = new THREE.Group(); grp.add(body); grp.visible = false; scene.add(grp);
     const S = { on: false, phase: 'off', result: '', gap: 0, pose: 0, lat: 0, cue: 0, age: 0, seenT: 0, seen: false, unobs: 0, dwell: 0, arm: false, leaving: false, leaveT: 0 };
     const pos = new V3(), pt = new V3();
@@ -456,7 +459,7 @@ export function createApparitions(game, host) {
     const apex = world.anchors.corners.find((c) => c.id === 'estate-landing-corner'), lamp = world.lamps.find((l) => l.id === apex.lamp);
     const m = mat(T2('ceiling_woman'), { opacity: 0 });
     const piv = new THREE.Group(); piv.position.copy(apex.pos); piv.rotation.set(CEIL_TILT, apex.yaw, 0, 'YXZ');   // yaw to face down the hall, then tilt down; never rolled
-    const body = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 2.0), m); body.position.y = -1.0; body.renderOrder = 1; m.color.setScalar(1.35);   // top-centre of the plane at the corner
+    const body = models.visual(2.0, 2.0, m, { offset: [0.20, 0.43, 0.43], tint: 0.60 }); body.position.y = -1.0; body.renderOrder = 1; m.color.setScalar(1.35);
     piv.add(body); piv.visible = false; scene.add(piv);
     const S = { on: false, phase: 'off', result: '', seen: false, seenT: 0, unobs: 0, dwell: 0, arm: false, leaving: false };
     const end = (why) => { piv.visible = false; S.on = false; S.phase = 'off'; S.result = why; host.log(`ceiling:${why}`); };
@@ -503,12 +506,12 @@ export function createApparitions(game, host) {
     const m = mat(maps[0], { opacity: 0 });
     const haloTex = () => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 32); g.addColorStop(0, 'rgba(0,0,0,0.9)'); g.addColorStop(0.55, 'rgba(0,0,0,0.5)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); };
     const rig = new THREE.Group(); rig.visible = false;
-    const body = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m); body.renderOrder = 1; body.scale.setScalar(SOB_SCALE);
+    const body = models.visual(1, 1, m, { front: 0.04, depth: 0.32 }); body.renderOrder = 1; body.scale.setScalar(SOB_SCALE);
     const hm = mat(haloTex(), { opacity: 0 });   // a dark halo behind her and a contact shadow under her: she sits in the opening, not on it
     const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 1.25), hm), contact = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.24), hm);
     shadow.position.set(0, 0.02, -0.02); contact.position.set(0, -0.41, -0.012);
     const E = T.eyesTex(), em = mat(E.tex, { blending: THREE.AdditiveBlending, fog: false, opacity: 0 });
-    const eyes = new THREE.Mesh(new THREE.PlaneGeometry(0.30, 0.075), em); eyes.position.set(0.04, 0.208, 0.004); eyes.renderOrder = 3; body.add(eyes);   // on the painted eyes (plane units)
+    const eyes = new THREE.Mesh(new THREE.PlaneGeometry(0.30, 0.075), em); eyes.position.set(0.04, 0.208, 0.004); eyes.renderOrder = 3; body.attachEyes(eyes);
     rig.add(shadow, contact, body);
     const S = { on: false, phase: 'off', result: '', a: null, voice: null, t: 0, life: 0, limit: 0, dwell: 0, near: 0, away: 0, show: 1.2, turn: 2.5, revealed: false, leaving: false, swapped: false, st: 0, sm: 0, hold: 0, step: -1 };
     const gaze = new V3(), vp = new V3();
@@ -594,7 +597,7 @@ export function createApparitions(game, host) {
   // ---- 4. the forest wraith: a long sigh crossing the path, a faint pale shape between the trunks -----------------------
   R.wraith = (() => {
     const m = mat(T2('wraith'), { opacity: 0 });
-    const body = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 2.6), m); body.renderOrder = 1; body.visible = false; scene.add(body);
+    const body = models.visual(0.8, 2.6, m); body.renderOrder = 1; body.visible = false; scene.add(body);
     const S = { on: false, result: '', x: 0, z: 0, fx: 1, fz: 0, a0: 0, a1: 0, d: 15, y: 1.6, t: 0, dur: 4, dwell: 0, gone: 0, sigh: null };
     const end = (why) => { body.visible = false; S.on = false; S.result = why; host.log(`wraith:${why}`); };
     return {
@@ -636,10 +639,10 @@ export function createApparitions(game, host) {
     const defs = { run: ['crosser_run', 1.6, 1.8], low: ['crosser_low', 1.8, 0.45] };
     const slots = {};
     for (const [k, [name, w, h]] of Object.entries(defs)) {
-      const cm = mat(T2(name), { opacity: 0 }), o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), cm), g = new THREE.Group();
+      const cm = mat(T2(name), { opacity: 0 }), o = models.visual(w, h, cm, { fill: k === 'run' ? 0.24 : 0.15 }), g = new THREE.Group();
       o.position.y = h / 2; o.renderOrder = 1; g.add(o); g.visible = false; scene.add(g); slots[k] = { g, m: cm };
     }
-    const wm = mat(T2('crosser_window'), { opacity: 0 }), wo = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 1.0), wm); wo.renderOrder = 1; wo.visible = false;
+    const wm = mat(T2('crosser_window'), { opacity: 0 }), wo = models.visual(0.5, 1.0, wm, { front: 0.01, depth: 0.36, fill: 0.43, mappedFill: true }); wo.renderOrder = 1; wo.visible = false;
     slots.window = { g: wo, m: wm };
     const S = { on: false, phase: 'off', result: '', kind: '', t: 0, lead: 0, dur: 0, x: 0, z: 0, ux: 0, uz: 0, dir: 1, L: 0, ry: 0, a: null };
     const end = (why) => { const s = slots[S.kind]; s.g.visible = false; s.m.opacity = 0; if (S.a) S.a.group.remove(wo); S.a = null; S.on = false; S.phase = 'off'; S.result = why; host.log(`crosser:${why}`); };
@@ -727,6 +730,7 @@ export function createApparitions(game, host) {
       for (let i = timers.length - 1; i >= 0; i--) if (timers[i].at <= now) { const f = timers[i].fn; timers.splice(i, 1); f(); }
       steps.update(dt);
       for (const x of Object.values(R)) x.update(dt);
+      models.update();
     },
   };
 }

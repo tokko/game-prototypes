@@ -43,9 +43,9 @@ The deliberate exceptions: the forest creature's eyes curve into a smile while i
 
 Apparitions (`apparitions.js`): footsteps and breathing behind you (audio only; they stop instantly if you turn around), a pale woman behind a window, a shadow creature with luminous eyes by a stone or bush in the forest, and a distant figure at the edge of a lamp's light. Audio-only extras: distant steps, branch snap, door creak, knock, whisper, drag, heavy drag (fence), click (landing lamp), stone scrape, the lure hum and the sobbing woman's sting. The five round-2 apparitions (below) are separate actors with slots of their own and never occupy the director's single `active` slot.
 
-### Painted apparitions (`assets/apparitions`)
+### Procedural apparition models
 
-The woman, the creature (body, paw) and the tall figure (leaning in a doorway, standing, hand on the post) are painted PNG billboards (straight alpha, unlit, fogged), not canvas textures; `assets/apparitions/SPEC.md` has plane sizes, pivots and what must not change, and `paint_apparitions.py` regenerates them. Only the creature's eyes stay procedural, because their smile is animated.
+The eight visual apparitions load named mesh poses from `assets/procedural`. Blender generates the models from `tools/build_apparitions.py`. The stage poses and cover parts use the existing world anchors. The forest shadow and sobbing woman retain their animated eye effects. If a model fails to load, its painted reference is used in its place.
 
 ### The fleshbeast (`assets/fleshbeast.glb`, `beast.js`)
 
@@ -53,7 +53,7 @@ One fused pile of pale bodies that scuttles in stop-start bursts. It never catch
 
 ### Round-2 apparitions (`assets/round2`, `apparitions.js` `R.*`)
 
-Each is an actor with `start / update / release`; beats start them (`kind: 'actor'`), and they apply the director's rules themselves through its `host` (observed test, gaze, flicker denial). Art and sizes: `assets/round2/SPEC.md`. Constants are at the top of `apparitions.js`.
+Each is an actor with `start / update / release`; beats start them (`kind: 'actor'`), and they apply the director's rules themselves through its `host` (observed test, gaze, flicker denial). The painted fallback is documented in `assets/round2/SPEC.md`. Constants are at the top of `apparitions.js`.
 
 - Weeping angel (beat `angel`, village lane, 48-84): after a faint stone scrape it stands far behind you (15.5 m) in one of four poses. It keeps pace only while unobserved and freezes the moment it is observed; look back, look away for 0.6 s, and the next pose is 2-5 m closer (15.5, 11.8, 8.0, 3.2 m). It stops about 3 m short and never touches you; a long stare is taken away by a lamp flicker (it moves on during the blink), and once the window closes it leaves on the first look-away or flicker.
 - Woman in the ceiling corner (`landing-woman`, 390-410, after `landing-light`): once the landing lamp is on and the corner is unobserved she is crouched in the landing's upper corner, tilted down at you; gone when you look away and back, or when the lamp flickers (a long look forces it).

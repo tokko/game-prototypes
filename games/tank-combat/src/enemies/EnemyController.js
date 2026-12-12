@@ -60,6 +60,7 @@ export class EnemyController {
     this.losLost = 0;
     this.searchT = 0;
     this.reload = 3;
+    this.hillDuelActive = false;
     this.aimTimer = 0;
     this.aim = new Vector3();
     this.wp = 0;
@@ -212,6 +213,17 @@ export class EnemyController {
     this.searchT = 0;
   }
 
+  _onObservationHill(player) {
+    const hill = this.tank.fx.terrain.hill;
+    return Math.hypot(player.x - hill.x, player.z - hill.z) <= hill.r;
+  }
+
+  startHillDuel(player) {
+    if (!this.tank.alive || this.hillDuelActive || !this._onObservationHill(player)) return;
+    this.alert(player.x, player.z);
+    this.hillDuelActive = true;
+  }
+
   _look(P, ctx) {
     const t = this.tank, c = t.ctrl;
     this._eye.set(c.x, c.y + 2.6, c.z);
@@ -269,12 +281,14 @@ export class EnemyController {
     } else if (this.state === 'engage') {
       this.engageT += dt;
       if (this.visible) this.losLost = 0; else this.losLost += dt;
+      if (this.hillDuelActive && !this._onObservationHill(P)) this.hillDuelActive = false;
       if (this.losLost > 7) { this.state = 'search'; this.searchT = 10; this.detection = 0.5; }
       this.aimTimer -= dt;
       this.reload -= dt;
       this._engage(dt, ctx, P);
       if (this.burst > 0) this._burstFire(dt);
-      input = this._engageMove(dt, P);
+      // Keep firing from the existing sightline while the player stays exposed on the hill.
+      if (!this.hillDuelActive || !this.visible) input = this._engageMove(dt, P);
     } else if (this.state === 'search') {
       this.searchT -= dt;
       if (this.visible && this.detection > 0.6) { this.state = 'engage'; this.losLost = 0; }
@@ -303,26 +317,32 @@ export class EnemyController {
       const dist = Math.hypot(px - this._muz.x, pz - this._muz.z);
       const learn = clamp((this.engageT / 16) * (Math.abs(P.speed) < 0.6 ? 1.5 : 1), 0, 1);
       let sigma = lerp(0.014, 0.0022, learn) * (1 + Math.abs(P.speed) / 4) * (1 + Math.abs(t.ctrl.speed) * 1.4) * (this.ifv ? 1.7 : 1); // firing on the move is far less accurate
+      if (this.hillDuelActive && this.visible && Math.abs(P.speed) < 0.6) sigma *= 0.2;
       this._eye.set(this._muz.x, this._muz.y, this._muz.z);
       this._tgt.set(px, py + 1.4, pz);
       if (!seen || ctx.smoke.isBlocked(this._eye.x, this._eye.y, this._eye.z, this._tgt.x, this._tgt.y, this._tgt.z)) sigma *= 3;
       const leadT = (dist / this.weapon.speed) * (learn > 0.25 ? 1 : 0.4);
       const vx = Math.sin(P.heading) * P.speed, vz = Math.cos(P.heading) * P.speed;
-      this.aim.set(px + vx * leadT + gauss() * sigma * dist, py + 1.3 + gauss() * sigma * dist * 0.7, pz + vz * leadT + gauss() * sigma * dist);
+      const aimY = this.hillDuelActive && this.visible
+        ? P.collider.y0 + P.collider.height * 0.5
+        : py + 1.3;
+      this.aim.set(px + vx * leadT + gauss() * sigma * dist, aimY + gauss() * sigma * dist * 0.7, pz + vz * leadT + gauss() * sigma * dist);
     }
     t.turret.update(dt, this.aim, this.weapon.speed);
     if (this.reload > 0 || this.engageT < 2.5 || this.losLost > 3 || Math.abs(t.ctrl.speed) > 3.5) return;
+    if (this.hillDuelActive && !this.visible) return;
     // fire when the barrel agrees with the ballistic solution
     m.muzzle.getWorldPosition(this._muz);
     const dx = this.aim.x - this._muz.x, dy = this.aim.y - this._muz.y, dz = this.aim.z - this._muz.z;
     const dh = Math.hypot(dx, dz), el = solveElevation(dh, dy, this.weapon.speed), yaw = Math.atan2(dx, dz), ce = Math.cos(el);
     this._des.set(Math.sin(yaw) * ce, Math.sin(el), Math.cos(yaw) * ce);
     t.turret.getGunDirection(this._dir);
-    if (this._dir.dot(this._des) > Math.cos(this.ifv ? 0.02 : 0.011) && dh < t.detectRange * 2.2) {
+    const tolerance = this.hillDuelActive ? 0.003 : this.ifv ? 0.02 : 0.011;
+    if (this._dir.dot(this._des) > Math.cos(tolerance) && dh < t.detectRange * 2.2) {
       if (this.ifv) { this.burst = 6; this.burstT = 0; } else t.fireShell(this.weapon, this._dir);
-      this.reload = this.ifv ? rnd(3.2, 4.5) : rnd(7, 9);
+      this.reload = this.hillDuelActive ? rnd(4.5, 5.5) : this.ifv ? rnd(3.2, 4.5) : rnd(7, 9);
       this.aimTimer = 0;
-      this._startReloc(P); // after firing: reposition
+      if (!this.hillDuelActive) this._startReloc(P);
     }
   }
 }
@@ -396,6 +416,10 @@ export class EnemyManager {
   }
 
   guide(p, dt, player) { if (p.team) p.team.guide(p, dt, player); }
+
+  startHillDuel(player) {
+    this.get('tank1').brain.startHillDuel(player);
+  }
 
   // shots landing near enemies (or hits) alert them
   alertNear(x, z, radius, player) {

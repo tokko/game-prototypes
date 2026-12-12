@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ridgebreak</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; --ink: #e6edf2; --quiet: #a4b9c9; --amber: #ffc274; }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #15252f; }
+    canvas { position: fixed; inset: 0; display: block; }
+    #hud { position: fixed; inset: 0; pointer-events: none; color: var(--ink); }
+    #hud::before { content: ''; position: absolute; inset: 0; background: linear-gradient(#07152494, transparent 19%, transparent 76%, #071524a8); }
+    #telemetry, #objective, #controls { position: absolute; padding: 14px 17px; background: #0e1b28bb; border: 1px solid #8cafbf59; }
+    #telemetry { top: 20px; left: 20px; min-width: 230px; }
+    #mode { display: block; color: var(--amber); text-transform: uppercase; font-weight: 720; font-size: 15px; letter-spacing: .12em; }
+    #speed { display: block; font-size: 31px; font-weight: 650; font-variant-numeric: tabular-nums; }
+    #speed small, #detail, #controls { font-size: 12px; color: var(--quiet); }
+    #weaponStatus { color: var(--amber); font-size: 12px; }
+    #detail { line-height: 1.65; }
+    #objective { top: 20px; right: 20px; max-width: min(390px, 42vw); border-left: 2px solid #ffbc73; }
+    #objective strong { font-size: 14px; display: block; }
+    #orders { font-size: 13px; color: var(--quiet); margin: 5px 0 0; }
+    #controls { bottom: 20px; left: 20px; }
+    kbd { color: var(--ink); font: inherit; font-weight: 650; }
+    #aim { position: absolute; left: 50%; top: 47%; width: 23px; height: 23px; transform: translate(-50%, -50%); border: 1px solid #d5edecbe; border-radius: 50%; }
+    #aim::after { content: ''; position: absolute; left: 10px; top: 10px; width: 2px; height: 2px; background: white; }
+    #waypoint { position: absolute; transform: translate(-50%, -50%); text-align: center; color: #b6e5f6; font-size: 11px; font-weight: 720; text-shadow: 0 1px 5px #05131e; white-space: nowrap; }
+    #waypoint::before { content: '◇'; display: block; font-size: 27px; line-height: 28px; }
+    #waypoint.lock { color: var(--amber); }
+    #overlay { position: fixed; inset: 0; z-index: 1; background: #07172468; display: grid; align-items: end; padding: 0 0 12vh 9vw; }
+    #overlay[hidden] { display: none; }
+    #brief { width: min(520px, 83vw); background: #0b1828e8; border: 1px solid #a4c7da77; border-left: 3px solid var(--amber); padding: 27px 30px 31px; color: var(--ink); }
+    h1 { margin: 0; font-size: clamp(35px, 7vw, 71px); line-height: 1; letter-spacing: -.055em; }
+    #brief p { margin: 14px 0 21px; color: #c1d0da; max-width: 38ch; line-height: 1.48; }
+    button { padding: 10px 24px; border: 0; background: var(--amber); color: #21262d; font: inherit; font-weight: 750; cursor: pointer; }
+    button:focus-visible { outline: 2px solid #d1eaf2; outline-offset: 4px; }
+    @media (max-width: 720px) { #telemetry { min-width: 0; } #controls { max-width: calc(100vw - 40px); } }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/",
+        "./simulation.js": "./simulation.js?v=flight-and-weapons",
+        "./mech.js": "./mech.js?v=flight-and-weapons"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="hud">
+    <div id="telemetry"><strong id="mode">Walker</strong><span id="speed">0 <small>m/s</small></span><div id="detail"></div><div id="weaponStatus"></div></div>
+    <div id="objective"><strong id="mission">Convoy rescue</strong><p id="orders"></p></div>
+    <div id="aim"></div><div id="waypoint"></div>
+    <div id="controls"><kbd>Mouse</kbd> Steer / aim &nbsp; <kbd>W/S</kbd> Throttle / move &nbsp; <kbd>A/D</kbd> Roll / strafe<br>
+      <kbd>1</kbd> Jet &nbsp; <kbd>2</kbd> VTOL &nbsp; <kbd>3</kbd> Walker &nbsp; <kbd>Shift</kbd> Afterburner &nbsp; <kbd>Space/C</kbd> VTOL altitude<br>
+      <kbd>Left click</kbd> Rotary &nbsp; <kbd>Right click</kbd> Missile &nbsp; <kbd>Middle click</kbd> Cannon &nbsp; <kbd>R</kbd> Restart
+      <span id="mouseStatus"><br>Move off-center to steer. Click to lock the mouse where supported.</span></div>
+  </div>
+  <div id="overlay"><div id="brief"><h1 id="title">Ridgebreak</h1><p id="briefing">A convoy is pinned in the gorge. Follow the valley, clear the air and road, then land beside the convoy to get it moving.</p><button id="start">Begin sortie</button></div></div>
+  <script type="module" src="./main.js?v=mouse-weapons"></script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+:root {
+  color-scheme: dark;
+  font: 15px/1.45 "Bahnschrift", "Segoe UI", sans-serif;
+  color: #e9f4f3;
+  background: #10191e;
+}
+* { box-sizing: border-box; }
+body { margin: 0; overflow: hidden; }
+main, canvas, #overlay, #wash { position: absolute; inset: 0; width: 100%; height: 100%; }
+canvas { display: block; }
+header, footer {
+  position: absolute;
+  z-index: 1;
+  width: 100%;
+  padding: clamp(16px, 3vw, 36px);
+  pointer-events: none;
+}
+header { background: linear-gradient(#081219e0, transparent); }
+footer {
+  bottom: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  background: linear-gradient(transparent, #081219dc);
+  color: #c5f8ee;
+}
+#operator { color: #94f5e1; font-size: .73rem; font-weight: 700; letter-spacing: .21em; text-transform: uppercase; }
+#objective { margin-top: .2rem; font-size: clamp(.9rem, 2vw, 1.18rem); }
+#roster { margin-top: .42rem; color: #c3d2d7; font-size: .8rem; }
+#reticle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  transform: translate(-50%, -50%);
+  background:
+    linear-gradient(#eefcf7, #eefcf7) center / 2px 12px no-repeat,
+    linear-gradient(#eefcf7, #eefcf7) center / 12px 2px no-repeat;
+  filter: drop-shadow(0 1px 2px #001);
+  pointer-events: none;
+}
+#warning, #feedback {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #d3fff2;
+  text-align: center;
+  text-shadow: 0 1px 5px #000, 0 1px 3px #000;
+  pointer-events: none;
+  width: min(90%, 32rem);
+}
+#warning { top: 22%; color: #ffd1a0; font-weight: 700; }
+#feedback { bottom: 19%; }
+#wash { pointer-events: none; opacity: 0; }
+#overlay { z-index: 3; display: grid; align-items: center; padding: 8vw; background: linear-gradient(90deg, #081017f5, #08101770 65%, #08101735); }
+#overlay[hidden] { display: none; }
+.panel { width: min(660px, 100%); }
+h1 { margin: 0 0 .25em; font-size: clamp(2.5rem, 8vw, 6.5rem); line-height: .96; letter-spacing: -.055em; }
+p { max-width: 39em; }
+#description { color: #d3e2e2; font-size: clamp(1rem, 2vw, 1.26rem); }
+#choices { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: 1.6rem; }
+button {
+  padding: .65rem 1rem;
+  font: inherit;
+  font-weight: 700;
+  background: #12282e;
+  color: #ddfff5;
+  border: 1px solid #6f9d99;
+  cursor: pointer;
+}
+button.primary, button:hover, button:focus-visible { background: #adf9e4; color: #101f27; }
+.controls { font-size: .86rem; color: #bacdd0; }
