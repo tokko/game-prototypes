@@ -6,7 +6,7 @@ const modelOptions = new URLSearchParams(globalThis.location?.search ?? '');
 const FIDELITY_CANDIDATE = modelOptions.get('fidelity') === '1';
 const UNIRIG_CANDIDATE = modelOptions.get('rig') === '1';
 const BASE_MODEL = UNIRIG_CANDIDATE ? './assets/unirig-characters/player.glb'
-  : FIDELITY_CANDIDATE ? './.dream-loop/hero-fidelity/heroine.glb'
+  : FIDELITY_CANDIDATE ? './assets/fidelity/heroine.glb'
     : './assets/visual-hero/arcane-heroine.glb';
 const LIMB_ROOTS = {
   head: ['Head'],

@@ -212,7 +212,7 @@ export function createSoldierModel(THREE, scene, equipment) {
   const fidelity = options.get('fidelity') === '1';
   const useRoster = !generated && !fidelity;
   const asset = generated ? './assets/unirig-characters/enemy.glb'
-    : fidelity ? './.dream-loop/soldier-fidelity/soldier.glb'
+    : fidelity ? './assets/fidelity/soldier.glb'
       : './assets/roster/enemy-knight.glb';
   const loader = new GLTFLoader();
   const candidates = useRoster ? OPPONENTS.map(opponent => Promise.all([

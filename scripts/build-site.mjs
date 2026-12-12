@@ -28,7 +28,7 @@ const GAMES = [
   },
   { id: 'tank-combat', src: G('tank-combat'), vite: true, corner: 'bottom-center' },
   { id: 'revenant-of-arcanor', src: G('revenant-of-arcanor'), include: ['index.html', 'style.css', 'src', 'assets/animations/quaternius.js', 'assets/portraits'], corner: 'top-left' },
-  { id: 'arcane-duel', src: G('arcane-duel'), include: ['index.html', 'style.css', 'src', 'assets/hero/motion', 'assets/hero/LICENSE-motion.txt', 'assets/hero/LICENSE-motion-2.txt', 'assets/visual-hero', 'assets/roster', 'assets/unirig-characters', 'assets/unirig-props', '.dream-loop/hero-fidelity/heroine.glb', '.dream-loop/soldier-fidelity/soldier.glb'], corner: 'top-left' },
+  { id: 'arcane-duel', src: G('arcane-duel'), include: ['index.html', 'style.css', 'src', 'assets/hero/motion', 'assets/hero/LICENSE-motion.txt', 'assets/hero/LICENSE-motion-2.txt', 'assets/visual-hero', 'assets/roster', 'assets/unirig-characters', 'assets/unirig-props', 'assets/fidelity/heroine.glb', 'assets/fidelity/soldier.glb'], corner: 'top-left' },
   { id: 'demon-siege', src: G('demon-siege/prototype'), include: ['index.html', 'style.css', 'src'], corner: 'top-left' },
   { id: 'halcyon-drift-orbital', src: G('halcyon-drift/prototype'), include: ['index.html', 'style.css', 'src'], corner: 'bottom-center' },
   { id: 'necromancer', src: G('necromancer'), vite: true, corner: 'top-left' },
