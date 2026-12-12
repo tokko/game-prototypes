@@ -27,6 +27,7 @@ const GAMES = [
     include: ['index.html', 'js', ...readdirSync(G('hive-walker/model')).filter((f) => f.endsWith('.glb')).map((f) => 'model/' + f)],
   },
   { id: 'tank-combat', src: G('tank-combat'), vite: true, corner: 'bottom-center' },
+  { id: 'revenant-of-arcanor', src: G('revenant-of-arcanor'), include: ['index.html', 'style.css', 'src', 'assets/animations/quaternius.js', 'assets/portraits'], corner: 'top-left' },
 ];
 
 const CORNERS = {

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#081321">
+  <title>The Revenant of Arcanor · Upper Arcanor</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">
+    { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    } }
+  </script>
+</head>
+<body>
+  <main class="game-shell" id="game-shell">
+    <header class="topbar">
+      <div class="location-mark" aria-hidden="true">✦</div>
+      <div class="location-copy"><h1>Upper Arcanor</h1><p id="phase-line">Round 1 <span>·</span> Party phase</p></div>
+      <button class="icon-button" id="restart-top" type="button" aria-label="Restart encounter" title="Restart encounter">↻</button>
+    </header>
+
+    <section class="battlefield" id="battlefield" aria-label="Tactical battlefield">
+      <canvas id="battle-canvas" aria-label="Tap a floor tile to choose a destination or target"></canvas>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="command-deck" aria-label="Party commands">
+      <div class="feedback-row">
+        <div class="feedback-icon" id="feedback-icon" aria-hidden="true">✦</div>
+        <p id="feedback">The terrace is yours to command.</p>
+        <div class="round-gem" aria-hidden="true"></div>
+      </div>
+      <div class="party-strip" id="party-strip" role="group" aria-label="Select a party member"></div>
+      <div class="action-heading" id="action-meta-row"><span class="action-meta"><span id="resource-readout"></span><span id="action-scroll-hint"></span></span></div>
+      <div class="action-grid" id="action-grid" role="group" aria-label="Actions"></div>
+      <div class="target-modes" id="target-modes" role="group" aria-label="Targeting mode" hidden></div>
+      <div class="confirm-row" id="confirm-row">
+        <button class="button secondary" id="cancel-button" type="button">Cancel</button>
+        <button class="button primary" id="confirm-button" type="button" disabled>Choose a tile</button>
+      </div>
+      <button class="button end-phase" id="end-phase" type="button"><span class="end-icon" aria-hidden="true">◈</span> End phase <span class="end-arrow" aria-hidden="true">→</span></button>
+    </section>
+
+    <section class="outcome-layer" id="outcome-layer" aria-hidden="true">
+      <div class="outcome-card">
+        <div class="outcome-sigil" id="outcome-sigil">✦</div>
+        <p class="eyebrow">ENCOUNTER COMPLETE</p>
+        <h2 id="outcome-title">Victory</h2>
+        <p id="outcome-copy"></p>
+        <button class="button primary restart-button" id="restart-button" type="button">Restart encounter <span aria-hidden="true">↻</span></button>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
