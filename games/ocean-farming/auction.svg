@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="nacre" cx=".35" cy=".26" r=".76">
+      <stop stop-color="#fff"/><stop offset=".26" stop-color="#fffbe4"/><stop offset=".52" stop-color="#f6cdc9"/>
+      <stop offset=".77" stop-color="#9f88bc"/><stop offset=".92" stop-color="#8fcbdb"/><stop offset="1" stop-color="#d8f6df"/>
+    </radialGradient>
+    <linearGradient id="blue" x2=".2" y2="1"><stop stop-color="#a8fff4"/><stop offset=".52" stop-color="#4db9cf"/><stop offset="1" stop-color="#275181"/></linearGradient>
+    <linearGradient id="pink" x2="0" y2="1"><stop stop-color="#ffe4ba"/><stop offset=".45" stop-color="#eb8d69"/><stop offset="1" stop-color="#9e373e"/></linearGradient>
+    <path id="fan" d="M28 52Q1 36 7 24Q7 17 14 17Q15 9 23 10Q32 0 41 10Q49 9 50 17Q57 17 57 25Q61 38 36 52Z"/>
+    <g id="shellFan" stroke="#fff4cc" stroke-width="1.5" stroke-linecap="round">
+      <use href="#fan"/><path d="M32 46V10M30 46L22 12M28 46L14 18M26 46L8 27M34 46L42 12M36 46L50 18M38 46L56 27" opacity=".58"/>
+      <path d="M28 48L19 54Q31 59 45 54L36 48"/>
+    </g>
+    <g id="leaves">
+      <path d="M26 57Q42 47 33 29Q27 19 39 5M31 49Q32 39 21 32M34 41Q43 39 47 29" fill="none" stroke-width="3"/>
+      <path d="M33 31C11 9 40 14 38 2C52 20 30 18 33 31M27 37C27 17 7 26 10 12C-1 35 18 30 27 37M36 39C35 19 56 26 53 12C64 34 47 30 36 39M30 50C20 30 9 48 4 33C4 57 16 41 30 50M33 51C49 32 51 46 61 33C58 55 42 43 33 51"/>
+      <path d="M27 48L15 43M39 35L51 25M32 20L39 13M21 31L14 26M38 47L51 42" stroke="#ffffc3" opacity=".65" stroke-width="1.6"/>
+    </g>
+  </defs>
+  <symbol id="pearl" viewBox="0 0 64 64">
+    <path d="M5 41Q31 24 59 41Q57 52 45 52Q33 65 19 52Q8 52 5 41" fill="url(#blue)" stroke="#d3fff2" stroke-width="1.6"/>
+    <ellipse cx="32" cy="41" rx="26" ry="7" fill="#243f59"/>
+    <circle cx="32" cy="27" r="20" fill="url(#nacre)" stroke="#e5ffeb" stroke-width="1.2"/>
+    <ellipse cx="25" cy="17" rx="6" ry="3" transform="rotate(-35 25 17)" fill="white"/>
+    <path d="M7 39Q32 56 57 39M10 6V20M4 13H16M54 22V31M50 26H58" stroke="#fff4ca" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="clam" viewBox="0 0 64 64"><use href="#shellFan" fill="url(#blue)"/><path d="M16 40Q32 47 48 40" fill="none" stroke="#a5fff2" stroke-width="3"/></symbol>
+  <symbol id="shell" viewBox="0 0 64 64"><use href="#shellFan" fill="url(#pink)" transform="rotate(-21 32 32)"/></symbol>
+  <symbol id="gold" viewBox="0 0 64 64"><use href="#leaves" fill="#f3bd55" stroke="#ffdf87"/><path d="M16 3V15M10 9H22M50 48V60M44 54H56" stroke="#fffcd1" stroke-width="2"/></symbol>
+  <symbol id="kelp" viewBox="0 0 64 64"><use href="#leaves" fill="#6abe8c" stroke="#bce397"/></symbol>
+  <symbol id="red" viewBox="0 0 64 64"><use href="#leaves" fill="#cf5661" stroke="#ffac84"/></symbol>
+  <symbol id="meat" viewBox="0 0 64 64">
+    <path d="M6 38Q7 20 26 17Q55 7 58 34Q54 52 25 50Q6 48 6 38Z" fill="url(#pink)" stroke="#f8d7b6" stroke-width="2"/>
+    <path d="M7 36Q21 39 33 24Q43 11 56 26M15 43Q29 42 38 29Q47 20 53 33M30 45Q40 41 44 31" fill="none" stroke="#fff1d2" stroke-width="2"/>
+  </symbol>
+  <symbol id="fish" viewBox="0 0 64 64">
+    <path d="M17 25L27 12L37 19L46 27L59 18L56 32L59 45L45 37L24 52L24 41Z" fill="#edb574"/>
+    <path d="M3 32Q24 6 49 32Q24 56 3 32Z" fill="url(#blue)" stroke="#b2ecdf" stroke-width="2"/>
+    <path d="M19 23Q26 35 18 40M30 23L32 32M37 26L39 32" stroke="#d0f9f0" stroke-width="2" fill="none"/><circle cx="14" cy="30" r="3" fill="#0b2a34"/>
+  </symbol>
+  <symbol id="crab" viewBox="0 0 64 64">
+    <path d="M18 32L8 30L3 38M17 36L9 40L8 50M22 40L16 47V54M46 32L56 30L61 38M47 36L55 40L56 50M42 40L48 47V54" stroke="#efa76c" stroke-width="4" fill="none"/>
+    <path d="M20 32Q-1 28 7 9L13 19L20 12Q26 21 16 25L22 30M44 32Q65 28 57 9L51 19L44 12Q38 21 48 25L42 30" fill="#ee835c"/>
+    <ellipse cx="32" cy="34" rx="18" ry="12" fill="url(#pink)"/><circle cx="26" cy="25" r="3" fill="#ffe5ae"/><circle cx="38" cy="25" r="3" fill="#ffe5ae"/>
+  </symbol>
+</svg>

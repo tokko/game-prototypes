@@ -1,0 +1,180 @@
+{
+  "unet": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "Forge-Neo\\moss\\moss_image_sft_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "lora": {
+    "class_type": "LoraLoaderModelOnly",
+    "inputs": {
+      "model": [
+        "unet",
+        0
+      ],
+      "lora_name": "moss_image_edit_hq_armV5.safetensors",
+      "strength_model": 1.0
+    }
+  },
+  "clip": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "qwen3.5_9b_int8_convrot.safetensors",
+      "type": "moss_image",
+      "device": "default"
+    }
+  },
+  "vae": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "flux2-vae.safetensors"
+    }
+  },
+  "load_ref_0": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "freja_game_study_s810101.png"
+    }
+  },
+  "scale_ref_0": {
+    "class_type": "ImageScaleToTotalPixels",
+    "inputs": {
+      "image": [
+        "crop",
+        0
+      ],
+      "upscale_method": "lanczos",
+      "megapixels": 0.24,
+      "resolution_steps": 16
+    }
+  },
+  "pos": {
+    "class_type": "TextEncodeMOSSImageEdit",
+    "inputs": {
+      "clip": [
+        "clip",
+        0
+      ],
+      "vae": [
+        "vae",
+        0
+      ],
+      "prompt": "Convert this image to a high-end real-time 3D RPG character close-up in a game engine. A semi-realistic, subtly idealized digital 3D model of this same adult woman with precisely the same facial proportions, tilted pose, smile and hairstyle. The character is a 25 year old Scandinavian oyster diver with warm light tan skin. Softly modeled cheekbones, a tapered jaw with a small chin, a gently rounded nose. Her relaxed smiling eyes are muted blue-green sea glass with detailed irises, soft shaded eyelid rims, individual dark lashes and delicately feathered warm brown brows. Her sculpted cheeks lift into a natural closed asymmetric smile, a slight dimple and a higher lip corner on the viewer's right. Soft natural rose lips. Beautiful clean smooth youthful face. A visible light dusting of small copper freckles across her nose and cheeks. Smooth even skin above her lips, on the chin and jaw. Subtle hand-painted skin albedo with gentle peach blush and soft diffuse shading, pristine smooth 3D topology. The honey blonde hair is parted off center, softly waved with sunlit highlights and darker roots, gathered into a loose textured side braid at the right of frame. Fine locks framing her face. Coral orange halter straps. Soft coastal daylight and a softly blurred deep teal ocean cove behind her. Finely crafted digital character art, physically based 3D materials, rendered in Blender, natural restrained colours.",
+      "edit_format": "ai-toolkit",
+      "image_strength": 1.0,
+      "images.image_0": [
+        "scale_ref_0",
+        0
+      ]
+    }
+  },
+  "neg": {
+    "class_type": "TextEncodeMOSSImageEdit",
+    "inputs": {
+      "clip": [
+        "clip",
+        0
+      ],
+      "vae": [
+        "vae",
+        0
+      ],
+      "prompt": "flat illustration, cartoon, vector graphics, cell shading, giant eyes, thick block eyebrows, exaggerated features, huge grin, neon colours, barbie doll, toy, anime, childhood, old face, creases, wrinkled skin, scratchy surface, stubble, facial hair, peach fuzz, upper lip shadow, moustache, beard, whiskers, hyperreal pores, photo, makeup, hard shadows, open mouth, text, watermark",
+      "edit_format": "ai-toolkit",
+      "image_strength": 1.0,
+      "images.image_0": [
+        "scale_ref_0",
+        0
+      ]
+    }
+  },
+  "ks": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": [
+        "lora",
+        0
+      ],
+      "positive": [
+        "pos",
+        0
+      ],
+      "negative": [
+        "neg",
+        0
+      ],
+      "latent_image": [
+        "init",
+        0
+      ],
+      "seed": 810101,
+      "steps": 30,
+      "cfg": 2.8,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 0.94
+    }
+  },
+  "dec": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "ks",
+        0
+      ],
+      "vae": [
+        "vae",
+        0
+      ]
+    }
+  },
+  "out": {
+    "class_type": "PreviewImage",
+    "inputs": {
+      "images": [
+        "dec",
+        0
+      ]
+    }
+  },
+  "crop": {
+    "class_type": "ImageCrop",
+    "inputs": {
+      "image": [
+        "load_ref_0",
+        0
+      ],
+      "width": 160,
+      "height": 160,
+      "x": 191,
+      "y": 8
+    }
+  },
+  "original": {
+    "class_type": "ImageScale",
+    "inputs": {
+      "image": [
+        "crop",
+        0
+      ],
+      "upscale_method": "bicubic",
+      "width": 2048,
+      "height": 2048,
+      "crop": "disabled"
+    }
+  },
+  "init": {
+    "class_type": "VAEEncode",
+    "inputs": {
+      "pixels": [
+        "original",
+        0
+      ],
+      "vae": [
+        "vae",
+        0
+      ]
+    }
+  }
+}

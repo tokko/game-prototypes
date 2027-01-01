@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#163e44">
+  <title>Ocean Farming</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">
+    {"imports":{"three":"./vendor/three/three.module.min.js"}}
+  </script>
+</head>
+<body>
+  <main id="stage" aria-label="First-person beach and reef"></main>
+  <div id="hud" hidden>
+    <header>
+      <div class="readout">
+        <div class="mission">
+          <h1>Ocean Farming</h1>
+          <p id="objective"></p>
+          <p id="guidance"></p>
+        </div>
+        <div id="meters" aria-label="Reserves">
+          <span id="hunger">Fed</span><span id="thirst">Hydrated</span>
+          <label id="air" hidden>Air <progress max="75" value="75"></progress></label>
+          <span id="cargo" hidden></span>
+        </div>
+        <p id="notice" role="status"></p>
+      </div>
+      <div class="header-actions">
+        <button id="build-open" type="button" aria-haspopup="dialog" aria-controls="build-panel">Build</button>
+        <button id="auction-open" type="button" aria-haspopup="dialog" aria-controls="auction-panel">Auction</button>
+        <button id="farm-open" type="button" aria-expanded="false" aria-controls="farm-panel" hidden>Farm</button>
+        <button id="chart-open" type="button" aria-haspopup="dialog" aria-controls="chart-panel" hidden>Chart</button>
+        <button id="sound" type="button" aria-pressed="true">Sound</button>
+        <button id="restart" type="button" aria-label="Restart from the beach">Restart</button>
+      </div>
+    </header>
+    <div id="reticle" aria-hidden="true"></div>
+    <div id="marker" aria-hidden="true"><span></span><b></b></div>
+    <div id="bait" hidden aria-label="Choose fishing bait">
+      <button type="button" data-bait="shrimp">Shore shrimp <small>Sea bream</small></button>
+      <button type="button" data-bait="worm">Sandworm <small>Sand perch</small></button>
+    </div>
+    <div id="tackle" hidden>
+      <span id="tackle-title"></span>
+      <div><i id="tackle-fill"></i></div>
+      <i id="tackle-land"></i>
+    </div>
+    <div id="build-tools" hidden><button type="button" id="turn-build">Rotate</button><button type="button" id="cancel-build">Cancel</button></div>
+    <div id="actions"><button type="button" hidden></button><button type="button" hidden></button></div>
+    <div id="depth" hidden>
+      <button id="up" type="button" aria-label="Hold to surface">Surface</button>
+      <button id="down" type="button" aria-label="Hold to dive">Dive</button>
+    </div>
+    <button id="lamp" type="button" aria-pressed="false" hidden>Lamp</button>
+    <div id="move" class="stick" aria-label="Movement stick"><i></i><span>Move</span></div>
+    <div id="look" class="stick" aria-label="Hold to look around, tap the centre to level"><i></i><span>Look</span></div>
+    <section id="farm-panel" role="dialog" aria-modal="true" aria-labelledby="farm-title" hidden>
+      <div class="farm-card">
+        <div class="farm-heading"><h2 id="farm-title">Farm jobs</h2><span id="farm-coins"></span><button id="farm-close" type="button">Close</button></div>
+        <section id="staff-panel" aria-label="Crew roster" hidden>
+          <div class="staff-heading">Crew roster <span id="staff-count"></span></div>
+          <div id="staff-tabs" role="group" aria-label="Employee profiles"></div>
+          <div class="staff-bio">
+            <img id="staff-portrait" alt="">
+            <div>
+              <h3 id="staff-name"></h3>
+              <p id="staff-role"></p>
+              <p id="staff-quote"></p>
+              <p id="staff-work"></p>
+            </div>
+          </div>
+          <p id="staff-cost"></p>
+          <button type="button" id="staff-hire"></button>
+          <div id="staff-tasks" role="group" aria-label="Recurring assignment"></div>
+          <p id="staff-status"></p>
+          <button type="button" id="staff-advance" hidden></button>
+          <section id="crew-panel" aria-label="Diver shifts" hidden>
+          <strong id="crew-status"></strong>
+          <div class="assignments" role="group" aria-label="Next shift">
+            <button type="button" data-shift="oysters">Oysters</button>
+            <button type="button" data-shift="mussels">Mussels</button>
+            <button type="button" data-shift="kelp">Kelp</button>
+            <button type="button" data-shift="pools">Tide pools</button>
+            <button type="button" data-shift="">Pause</button>
+          </div>
+          <p>Each trip costs 2 coins, 1 meal and 1 water.</p>
+          <p>Tide pools yield razor clams, mussels and pot bait. Pause for a beach break.</p>
+          <p id="crew-contents"></p>
+          <p id="crew-drying" hidden>Solar cabinet takes spare kelp from the crate.</p>
+          </section>
+          <div id="staff-pantry">
+            <p id="crew-supplies"></p>
+            <button type="button" id="staff-stock"></button>
+          </div>
+        </section>
+        <button type="button" data-job="kelp">Kelp <small></small></button>
+        <button type="button" data-job="secondRope">Second rope <small></small></button>
+        <button type="button" data-job="crew">Crew <small></small></button>
+        <button type="button" data-job="dulse">Dulse <small></small></button>
+        <button type="button" data-job="solar">Solar drying <small></small></button>
+        <button type="button" data-job="oysters">Oysters <small></small></button>
+        <button type="button" data-job="fish">Bream <small></small></button>
+        <button type="button" data-job="seafood">Seafood boxes <small></small></button>
+        <button type="button" data-job="crabs">Crab pot <small></small></button>
+        <button type="button" data-job="mussels">Mussels <small></small></button>
+        <button type="button" data-job="salt">Salt curing <small></small></button>
+        <button type="button" data-job="survey">Wildlife survey <small></small></button>
+        <button type="button" data-job="cay">Field shelter <small></small></button>
+        <button type="button" data-job="fieldStudy">Outer-water survey <small></small></button>
+        <button type="button" data-job="gear">Dive gear <small></small></button>
+        <button type="button" data-job="">Automatic guidance</button>
+      </div>
+    </section>
+    <dialog id="auction-panel" aria-labelledby="auction-title">
+      <div class="market-heading">
+        <h2 id="auction-title">Harbour auction</h2>
+        <span id="market-balance"></span>
+        <button id="market-close" autofocus>Close</button>
+      </div>
+      <div id="market-receipt" role="status" hidden></div>
+      <div class="market-body">
+        <div id="market-shelf"></div>
+        <div id="market-detail">
+          <div class="market-product">
+            <svg aria-hidden="true"><use id="market-art" href="./auction.svg#pearl"></use></svg>
+            <div><h3 id="market-name"></h3><p id="market-value"></p></div>
+            <button type="button" id="market-open-clam" hidden>Open 1 clam<small>Pearl + meat</small></button>
+          </div>
+          <div id="market-empty">
+            <p>Bring your catch back to camp to list it here. Your first kelp order is set aside.</p>
+            <p><b>Tide pearls</b> turn up in oyster baskets. Open a crown clam for a pearl and rare meat.</p>
+            <p><b>Golden tips</b> come from your first wild kelp cut after dawn.</p>
+          </div>
+          <form id="market-listing" hidden>
+            <div class="market-setting">
+              <label for="market-count">Quantity</label>
+              <button type="button" data-change="count" data-step="-1" aria-label="Remove one">−</button>
+              <input id="market-count" type="number" inputmode="numeric" min="1" required>
+              <button type="button" data-change="count" data-step="1" aria-label="Add one">+</button>
+              <button type="button" id="market-all">All</button>
+            </div>
+            <div class="market-setting market-mode">
+              <label><input id="market-auto" type="checkbox">Auto-sell at close</label>
+              <div id="market-price" hidden>
+                <button type="button" data-change="min" data-step="-1" aria-label="Lower minimum">−</button>
+                <input id="market-min" aria-label="Minimum coins for the whole lot" type="number" inputmode="numeric" min="1" max="9999999" required>
+                <button type="button" data-change="min" data-step="1" aria-label="Raise minimum">+</button>
+              </div>
+            </div>
+            <div id="market-terms" role="group" aria-label="Duration in game time"></div>
+            <p id="market-advice"></p>
+            <button type="submit" class="market-primary" id="market-start"></button>
+          </form>
+          <div id="market-bidding" hidden>
+            <div class="market-line"><strong id="market-high"></strong><span id="market-reserve"></span></div>
+            <progress id="market-progress" aria-label="Auction progress"></progress>
+            <div class="market-line"><span id="market-clock"></span><span id="market-total"></span></div>
+            <div id="market-offers"></div>
+            <button id="market-settle" class="market-primary"></button>
+          </div>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="build-panel" aria-labelledby="build-title">
+      <div class="chart-heading"><h2 id="build-title">Camp workshop</h2><button id="build-close" type="button">Close</button></div>
+      <p id="build-stock"></p>
+      <p class="build-tip">Choose a plan to find driftwood, flax for cord and loose stone. Position the ghost, then place it to spend supplies.</p>
+      <section id="build-store" hidden>
+        <h3>Supply boat · 1 coin each</h3>
+        <div><button type="button" data-buy="wood">Buy wood</button><button type="button" data-buy="cord">Buy cord</button><button type="button" data-buy="stone">Buy stone</button></div>
+      </section>
+      <h3>Place around camp</h3>
+      <div id="build-craft"></div>
+      <h3>Fixed installations</h3>
+      <div id="build-kits"></div>
+      <button id="build-clear" type="button">Stop tracking this plan</button>
+    </dialog>
+    <dialog id="chart-panel" aria-labelledby="chart-title">
+      <div class="chart-heading"><h2 id="chart-title">Coastal chart</h2><button id="chart-close" type="button">Close</button></div>
+      <div class="chart-tabs" aria-label="Chart area">
+        <button type="button" data-sector="bay">Camp bay</button>
+        <button type="button" data-sector="cay">Offshore cay</button>
+        <button type="button" data-sector="reef">Offshore reef</button>
+      </div>
+      <canvas width="410" height="354" role="img" aria-label="Depth contours and marked sites. Choose a site below to follow its bearing."></canvas>
+      <p id="chart-status" role="status"></p>
+      <div id="chart-sites" aria-label="Chart sites"></div>
+      <button id="chart-clear" type="button">Clear bearing</button>
+    </dialog>
+  </div>
+  <div id="sleep-fade" aria-hidden="true" hidden></div>
+  <div id="loading">
+    <p id="load-status" role="status">Loading the coast…</p>
+    <button id="retry" type="button" hidden>Try again</button>
+  </div>
+  <script>
+    const statusText = document.getElementById('load-status');
+    const retry = document.getElementById('retry');
+    retry.onclick = () => {
+      if (location.pathname.endsWith('/play.html')) location.reload();
+      else location.replace('./play.html');
+    };
+    const slow = setTimeout(() => {
+      statusText.textContent = 'Still loading. Check your connection or try again.';
+      retry.hidden = false;
+    }, 15000);
+    import('./main.js').catch(error => {
+      console.error('Ocean Farming could not start', error);
+      statusText.textContent = /WebGL/i.test(error.message)
+        ? 'Couldn’t start WebGL. Close other tabs or try a browser with WebGL 2.'
+        : 'Couldn’t load the coast. Check your connection and try again.';
+      retry.hidden = false;
+    }).finally(() => clearTimeout(slow));
+  </script>
+</body>
+</html>
+
