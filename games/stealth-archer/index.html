@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101619">
+  <title>Blackwater Mill</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+  <style>
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #101619; }
+    #game { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+    #boot-message {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: grid;
+      place-content: center;
+      gap: .75rem;
+      padding: 2rem;
+      color: #e8dfcb;
+      background: #101619;
+      font: 1.15rem Georgia, serif;
+      text-align: center;
+    }
+    #boot-message h1, #boot-message p { margin: 0; }
+    #boot-message h1 { font-size: 1.6rem; }
+    #boot-help { max-width: 29rem; font-size: .95rem; color: #c1bba9; }
+    #boot-retry {
+      justify-self: center;
+      min-height: 44px;
+      padding: .5rem 1rem;
+      border: 1px solid #9d947d;
+      border-radius: .25rem;
+      background: #252e2f;
+      color: inherit;
+      font: inherit;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="game" aria-label="Blackwater Mill game view"></canvas>
+  <div id="hud"></div>
+  <div id="overlay"></div>
+  <div id="boot-message">
+    <h1>Blackwater Mill</h1>
+    <p id="boot-status" role="status">Open the game in a browser to play.</p>
+    <p id="boot-help">On Android, tap Download, then open the HTML from Files → Downloads with Chrome.</p>
+    <button id="boot-retry" type="button" hidden>Retry</button>
+  </div>
+  <script>
+    (() => {
+      const message = document.querySelector('#boot-message');
+      const status = document.querySelector('#boot-status');
+      const help = document.querySelector('#boot-help');
+      const retry = document.querySelector('#boot-retry');
+
+      status.textContent = 'Loading…';
+      retry.addEventListener('click', () => location.reload());
+
+      const timer = setTimeout(() => {
+        status.textContent = 'The game is taking longer than expected.';
+        retry.hidden = false;
+      }, 20000);
+
+      window.blackwaterBoot = {
+        ready() {
+          clearTimeout(timer);
+          message.remove();
+        },
+        fail(error) {
+          clearTimeout(timer);
+          console.error(error);
+          status.textContent = 'The game could not start.';
+          if (/Error creating WebGL context/i.test(String(error))) {
+            help.textContent = 'This browser could not start WebGL 2. Try an up-to-date browser or another device.';
+          }
+          retry.hidden = false;
+        },
+      };
+    })();
+  </script>
+  <script type="module">
+    try {
+      await import('./main.js');
+      window.blackwaterBoot.ready();
+    } catch (error) {
+      window.blackwaterBoot.fail(error);
+    }
+  </script>
+</body>
+</html>
