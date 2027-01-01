@@ -1,0 +1,106 @@
+{
+  "source_directory": "L:\\Work\\ai_projects\\game-prototypes\\games\\understone\\reference",
+  "source_files_unchanged": true,
+  "boards": [
+    {
+      "path": "L:\\Work\\ai_projects\\game-prototypes\\games\\understone\\derived\\phone-review\\understone-board-01.jpg",
+      "dimensions": [
+        720,
+        2314
+      ],
+      "bytes": 308353,
+      "images": [
+        {
+          "number": 1,
+          "source": "01-fork.png",
+          "source_dimensions": [
+            1672,
+            941
+          ]
+        },
+        {
+          "number": 2,
+          "source": "02-sketching.png",
+          "source_dimensions": [
+            1672,
+            941
+          ]
+        },
+        {
+          "number": 3,
+          "source": "03-squeeze.png",
+          "source_dimensions": [
+            1672,
+            941
+          ]
+        },
+        {
+          "number": 4,
+          "source": "04-clip-in.png",
+          "source_dimensions": [
+            1672,
+            941
+          ]
+        },
+        {
+          "number": 5,
+          "source": "05-rappel.png",
+          "source_dimensions": [
+            1672,
+            941
+          ]
+        }
+      ]
+    },
+    {
+      "path": "L:\\Work\\ai_projects\\game-prototypes\\games\\understone\\derived\\phone-review\\understone-board-02.jpg",
+      "dimensions": [
+        720,
+        2314
+      ],
+      "bytes": 314870,
+      "images": [
+        {
+          "number": 6,
+          "source": "06-living-vault.png",
+          "source_dimensions": [
+            1672,
+            941
+          ]
+        },
+        {
+          "number": 7,
+          "source": "07-ladder.png",
+          "source_dimensions": [
+            1672,
+            941
+          ]
+        },
+        {
+          "number": 8,
+          "source": "08-shortcut-choice.png",
+          "source_dimensions": [
+            1672,
+            941
+          ]
+        },
+        {
+          "number": 9,
+          "source": "09-sump.png",
+          "source_dimensions": [
+            1672,
+            941
+          ]
+        },
+        {
+          "number": 10,
+          "source": "10-sunwell.png",
+          "source_dimensions": [
+            1672,
+            941
+          ]
+        }
+      ]
+    }
+  ]
+}

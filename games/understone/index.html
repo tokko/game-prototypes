@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#11181a">
+  <title>Understone</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+  </script>
+</head>
+<body>
+  <main id="stage" aria-label="First-person cave view"></main>
+  <div id="mask"></div>
+  <div id="hud" hidden>
+    <header>
+      <div id="location"></div>
+      <div id="depth"></div>
+    </header>
+    <div id="reticle" aria-hidden="true"></div>
+    <div id="brief" role="status"></div>
+    <div id="air" hidden><label for="breath">Air</label><progress id="breath" max="24" value="24"></progress></div>
+    <button id="lamp" type="button" aria-label="Toggle headlamp" aria-pressed="true" title="Headlamp (L)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 10h8l4-5h4v14h-4l-4-5H4zM8 10v4"/></svg>
+    </button>
+    <button id="map" type="button" title="Field map (M)">Map</button>
+    <button id="action" type="button"></button>
+    <div id="stick" aria-label="Move"><i></i></div>
+  </div>
+  <dialog id="notebook" aria-labelledby="map-title">
+    <div class="notebook-page">
+      <div class="notebook-title">
+        <h2 id="map-title">Field map</h2>
+        <button id="map-close" type="button">Close</button>
+      </div>
+      <canvas id="sketch" width="900" height="600" aria-label="Sketch routes with your mouse or finger"></canvas>
+      <div class="notebook-tools">
+        <button id="pencil" type="button" aria-pressed="true">Pencil</button>
+        <button id="water-pencil" type="button" aria-pressed="false">Flooded</button>
+        <button id="undo" type="button">Undo</button>
+      </div>
+      <label id="notes-label" for="map-notes">Survey notes</label>
+      <textarea id="map-notes" maxlength="700" rows="2" placeholder="Junctions, landmarks, and where you left your gear"></textarea>
+    </div>
+  </dialog>
+  <section id="intro">
+    <div>
+      <p class="eyebrow">A cave expedition</p>
+      <h1>Understone</h1>
+      <p>Follow the water. Find the light.</p>
+      <button id="start" type="button" disabled>Enter cave</button>
+      <p id="controls"></p>
+    </div>
+  </section>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
