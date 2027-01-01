@@ -1,0 +1,62 @@
+*{box-sizing:border-box;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+[hidden]{display:none!important}
+:root{color-scheme:dark;--ink:#fff3d4;--amber:#f6cb81;--edge:max(3.3vw,env(safe-area-inset-left),env(safe-area-inset-right));--unit:clamp(44px,9.7vh,100px)}
+body{margin:0;overflow:hidden;background:#0b100f;color:var(--ink);font:500 clamp(13px,1.9vh,21px)/1.4 system-ui,sans-serif}
+button{color:inherit;cursor:pointer;background:transparent;border:0;padding:0;font:inherit}
+button:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+#view,#hud,#lighting,#spots,#shade,#loading,#rotate{position:fixed;inset:0;width:100%;height:100%;overflow:hidden}
+#lighting,#hud,#spots{pointer-events:none}
+#lighting{background:radial-gradient(ellipse at center,transparent 50%,#03030252 106%),linear-gradient(180deg,#0004,transparent 17%,transparent 77%,#02020140);box-shadow:inset 0 0 15vh #0004}
+#hud{font-family:"Arial Narrow","Bahnschrift SemiCondensed",Arial,sans-serif;text-shadow:0 2px 6px black}
+#clock,#goal{position:absolute;left:var(--edge);text-transform:uppercase;letter-spacing:.065em;line-height:1.13}
+#clock{top:4.2vh;font-size:clamp(15px,3.2vh,33px);font-weight:600;white-space:pre}
+#goal{top:9.6vh;font-size:clamp(11px,1.85vh,20px);color:#fff3d9;text-shadow:0 1px 5px #000,0 0 8px #000}
+#hand,#joystick,#turn,#bag,#action,.spot{pointer-events:auto}
+.circle{position:absolute;display:grid;place-items:center;aspect-ratio:1;border:clamp(1.5px,.23vh,3px) solid #f7f1dfab;background:#0c141446;border-radius:50%;box-shadow:0 1px 4px #0005}
+.circle svg{fill:none;stroke:var(--ink);stroke-width:1.95;stroke-linecap:round;stroke-linejoin:round;width:59%;filter:drop-shadow(0 1px 2px #0008)}
+#joystick{left:var(--edge);bottom:7.3vh;width:calc(var(--unit)*2.02)}
+#joystick i{width:37%;background:#c9cabc62;border:1.5px solid #fff5;border-radius:100%;aspect-ratio:1}
+#hand{right:calc(var(--edge) + 7.5vh);bottom:6.7vh;width:calc(var(--unit)*1.6)}
+#bag{right:var(--edge);bottom:21vh;width:var(--unit)}
+#turn{right:var(--edge);top:5vh;width:var(--unit)}
+.circle:active,#hand.active{background:#a67a36a8;border-color:#ffdf98}
+#reticle{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:ivory;width:clamp(3px,.7vh,7px);aspect-ratio:1;border-radius:50%;box-shadow:0 1px 3px #000}
+.spot{position:absolute;transform:translate(-50%,-50%);min-height:44px;min-width:44px;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:.55em;text-shadow:0 2px 4px #000}
+.spot span,#action{display:block;color:#ffefd0;background:linear-gradient(100deg,#111914da,#111512ba);border:1px solid #d6bd864f;border-radius:4px;padding:.44em .73em;font-weight:500;letter-spacing:.025em;box-shadow:0 3px 12px #10090027}
+.spot span::before{content:"";display:inline-block;width:.46em;height:.46em;border:1.45px solid #f4d499;border-radius:50%;margin-right:.5em;vertical-align:.07em}
+.spot.selected span::before{background:var(--amber);box-shadow:0 0 7px var(--amber)}
+.spot.focus:not(.mini) span::before{box-shadow:inset 0 0 0 1px #16120d;background:var(--ink)}
+.spot.selected span,.spot:hover span{border-color:#f6cb81c2;color:var(--amber)}
+.spot.mini span{font-size:.87em;padding:.35em .52em}
+.spot.busy{opacity:0}
+#action,#subtitle,#progress{position:absolute;left:50%;transform:translateX(-50%);text-align:center;max-width:58vw}
+#action{bottom:6.6vh;font-size:clamp(13px,2.1vh,21px);padding:.5em 1.1em;background:#100e0cd9}
+#action:empty,#subtitle:empty{display:none}
+#subtitle{bottom:17vh;font-size:clamp(13px,2.32vh,23px);line-height:1.36;white-space:pre-line;width:max-content;background:#070a09af;padding:.35em .8em;border-radius:3px}
+#progress{width:22vw;bottom:5vh;background:#eee3;height:max(3px,.39vh)}
+#progress div{background:#f9cf88;box-shadow:0 0 8px #ffae46;height:100%}
+#shade,#loading,#rotate{display:grid;place-items:center;background:#090e0bc4;z-index:4}
+#loading{align-content:center;background:#0f1514}
+#panel{width:min(590px,90vw);max-height:92dvh;background:#101915f5;border:1px solid #9984608c;padding:clamp(14px,4vh,40px);box-shadow:0 20px 90px #000a;overflow:auto;touch-action:pan-y}
+#panel *{touch-action:pan-y}
+h1,h2{font:400 clamp(27px,5.5vh,58px)/1.12 Georgia,serif;margin:0 0 .4em}
+small{display:block;font:600 .85em/1.5 monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--amber);margin:0 0 .6em}
+p{margin:.65em 0;color:#e3ddcf}
+nav{display:flex;gap:.6em;flex-wrap:wrap;margin-top:1.1em}
+nav button{padding:.68em .96em;border:1px solid #e8ce965e;border-radius:4px}
+nav button:first-child{background:#e8c688;color:#241e13}
+#rotate{display:none}
+#spots.orders{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;inset:auto auto 7.5vh 50%;transform:translateX(-50%);width:min(77vw,111vh);height:auto;padding:1px;background:#a5936b7a;box-shadow:0 12px 50px #09070380;border-radius:4px}
+.orders button{min-height:max(44px,7.7vh);display:flex;align-items:center;text-align:left;background:#101914ed;pointer-events:auto;font-size:clamp(14px,2.18vh,23px);padding:.5em .9em;line-height:1.15;letter-spacing:.015em}
+.orders b{font:600 .94em monospace;letter-spacing:.04em;min-width:3.25em;color:var(--amber)}
+.orders button.closed{background:#161c16dd;color:#aed6bc}
+.orders button.closed b{color:#93b79e}
+.orders button:hover,.orders button:focus-visible{background:#3a3324}
+#risk{position:absolute;top:5vh;right:var(--edge);background:#24110ed9;border:1px solid #ec946561;letter-spacing:.09em;text-transform:uppercase;padding:.42em .72em;color:#ffb596;border-radius:3px}
+#lighting.monitor{background:repeating-linear-gradient(180deg,#071d112b,#02070d38 1px,transparent 2px,transparent 4px);box-shadow:inset 0 0 28vh #000b}
+#lighting.monitor::before{content:'●  REC';color:#ff9979;position:absolute;top:5vh;right:var(--edge);font:bold 1em monospace;text-shadow:0 0 .4em #000;letter-spacing:.1em}
+#subtitle.low{bottom:6vh}
+@media(max-height:550px){#spots.orders{width:75vw}.orders button{padding:.35em .6em}}
+@media(max-aspect-ratio:3/2){#spots.orders{width:84vw}.orders button{font-size:clamp(11px,1.8vw,20px)}.orders b{min-width:2.6em}}
+@media (orientation:portrait){#rotate{display:grid;text-align:center;padding:1em;background:#101915}}
+@media(max-height:460px){#goal{top:10.4vh}#panel{font-size:13px}#bag{bottom:24vh}.spot{font-size:12px}#subtitle{bottom:18.4vh}}

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#0c1211">
+  <title>Night Maintenance</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view" aria-label="First person view"></canvas>
+<div id="lighting"></div>
+<main id="hud" hidden>
+  <div id="clock"></div>
+  <div id="goal"></div>
+  <div id="risk" hidden></div>
+  <div id="spots"></div>
+  <div id="reticle"></div>
+  <div id="subtitle" role="status"></div>
+  <div id="joystick" class="circle" aria-label="Move"><i></i></div>
+  <button class="circle" id="turn" aria-label="Turn around" title="Turn around (R)">
+    <svg viewBox="0 0 48 48"><path d="M37 33V21a13 13 0 0 0-26 0v12m-8-8 8 9 8-9"/></svg>
+  </button>
+  <button class="circle" id="bag" aria-label="Open work bag" title="Work bag (Tab)">
+    <svg viewBox="0 0 48 48"><path d="M17 16v-4q0-3 3-3h8q3 0 3 3v4M10 16h28l5 18q1 5-4 5H9q-5 0-4-5zM22 16v7h4v-7"/></svg>
+  </button>
+  <button class="circle" id="hand" aria-label="Use" title="Work (E)">
+    <svg viewBox="0 0 48 48"><path d="M13 44 3 27c-2-4 2-6 5-3l7 7-5-21c-.7-4 4-5 5-1l4 15-1-19c0-4 5-4 5 0l1 18 2-18c.5-4 5-3 5 .4L30 24l4-13c1-3.5 6-2 5 2l-3 13q0 11-7 18"/></svg>
+  </button>
+  <button id="action" aria-label="Current action"></button>
+  <div id="progress"><div></div></div>
+</main>
+<div id="loading"><h1>Night Maintenance</h1><p>Opening the office…</p></div>
+<div id="shade" hidden><section id="panel" role="dialog" aria-modal="true"></section></div>
+<div id="rotate">Turn your phone sideways to start the shift.</div>
+<script type="module" src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover,user-scalable=no">
+<title>Night Maintenance · On foot</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"></head>
+<body>
+<canvas id="view"></canvas><div id="shade"></div>
+<main id="hud">
+ <div id="status"><strong id="clock"></strong><div id="district"></div><div id="health"></div></div>
+ <button id="bag" aria-label="Shift log">ORDERS <b id="count"></b></button>
+ <div id="aim"></div><div id="caption"></div>
+ <div id="pad"><i></i></div>
+ <button id="run">Run</button>
+ <button id="silver">Silver</button>
+ <button id="light">Torch</button>
+ <button id="turn">Turn</button>
+ <button id="toss">Throw</button>
+ <button id="hand" aria-label="Work"><svg viewBox="0 0 48 48"><path d="M13 44 3 27c-2-4 2-6 5-3l7 7-5-21c-.7-4 4-5 5-1l4 15-1-19c0-4 5-4 5 0l1 18 2-18c.5-4 5-3 5 .4L30 24l4-13q2-5 5-1l-3 14q0 11-7 18"/></svg></button>
+ <button id="action"></button><div id="progress"><div></div></div>
+</main>
+<div id="overlay" hidden><section id="panel"></section></div>
+<div id="rotate">Turn your phone sideways</div>
+<div id="loading">Opening the building…</div>
+<script type="module" src="main.js"></script>
+</body></html>
