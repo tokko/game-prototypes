@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {joint, release, sculpt, TAU, V} from './sculpt.js';
-import {world} from './city.js';
+import {world} from './city.js?v=6';
 
 const cyan=0x5ef7ff, ice=0xe3ffff, amber=0xff952f, violet=0xc997ff, rose=0xff5981;
 const clamp=t=>T.MathUtils.clamp(t,0,1);
@@ -63,20 +63,64 @@ export function paintMarks(parent, snapshot, plan, selected, {pos,shine,glow}) {
       segment(edges,tip.clone().addScaledVector(dir,-.135),wing.addScaledVector(dir,-.135),tint,.029,.017);
     }
   }
+  for(const tile of snapshot.depleted) {
+    const p=pos(tile,.065);
+    for(const side of [-1,1])segment(edges,p.clone().add(V(-.15,0,-.15*side)),p.clone().add(V(.15,0,.15*side)),0xf4cb96,.019);
+  }
+  for(const tile of snapshot.shadows) {
+    const p=pos(tile,.054);
+    ring(edges,p,.256,0x9567df,.013,6);
+    fill.face([0,1,2,3,4,5].map(i=>p.clone().add(arcPoint(i*TAU/6,.39,0))),0x190b38);
+  }
+  for(const l of snapshot.lights) {
+    if(l.broken)continue;
+    const p=pos(l,.09);
+    ring(edges,p,.23,0xffb043,.023,8);
+    for(let i=0;i<4;i++) {
+      const q=p.clone().add(arcPoint(i*TAU/4,.125,.11));
+      segment(edges,p,q,0xffab35,.032);
+      segment(edges,q,p.clone().add(V(0,.35,0)),0xffee96,.034);
+    }
+    glow(parent,...p.clone().add(V(0,.2,0)),.82,0xff9827,.9);
+  }
   for(const u of units) {
+    if(u.channeling)ring(edges,pos(u,.135),.47,0x85eaff,.033,6);
+    if(u.exposed) {
+      const p=pos(u,.123);
+      const back=Math.atan2(-u.facing.x,-u.facing.z);
+      for(let i=-12;i<12;i++){
+        const at=j=>p.clone().add(arcPoint(back+j*Math.PI/24,.64,.04));
+        segment(edges,at(i),at(i+1),0x39ffd4,.039);
+        if(i%6===0)segment(edges,at(i),p.clone().add(arcPoint(back+i*Math.PI/24,.39,.04)),0xafffe8,.035,.01);
+      }
+    }
+    if(u.ambush) {
+      const p=pos(u,.139);
+      ring(edges,p,.41,0xe1b4ff,.025,4);
+      ring(edges,p,.31,0xb65cff,.014,4);
+      glow(parent,...p,.86,0xb65cff,.55);
+    }
+    for(const id of u.protection) {
+      const keeper=units.find(k=>k.id===id);
+      const a=pos(keeper,.86), b=pos(u,.49);
+      const mid=a.clone().lerp(b,.5).add(V(0,.27,0));
+      segment(edges,a,mid,0x9fe5ff,.018,.009);
+      segment(edges,mid,b,0x73caff,.009,.018);
+      glow(parent,...mid,.34,cyan,.72);
+      ring(edges,b,.46,0x9adfff,.016,8);
+    }
     const active=selected===u.id;
     mark(u,active?0x9ffbff:u.side==='party'?0x71dfee:0xff9b54,active?.025:.014,active);
     if(active)glow(parent,...pos(u,.076),1.31,0x28edff,.47);
   }
   const actor=units.find(u=>u.id===plan?.actorId);
   for(const w of snapshot.wards) ward(parent,w.panels,pos(w).y,w.direction,shine,glow,false);
-  if(plan?.direction&&actor&&plan.actionId==='angled-ward') {
-    const {x,z}=plan.direction;
-    const point=t=>({x:actor.x+.5*x+t*z,z:actor.z+.5*z-t*x});
-    ward(parent,[{from:point(-.5),to:point(0)},{from:point(0),to:point(.5)}],pos(actor).y,plan.direction,shine,glow,true);
+  if(plan?.panels&&plan.actionId==='angled-ward') {
+    ward(parent,plan.panels,pos(plan.target).y,plan.direction,shine,glow,true);
+    mark(plan.target,cyan,.035,true);
   }
   const marks=new Map();
-  for(const tile of plan?.tiles||[])marks.set(tile.z*8+tile.x,tile);
+  for(const tile of plan?.tiles||[])marks.set(`${tile.x},${tile.z}`,tile);
   for(const tile of marks.values()) {
     if(tile.kind==='ward')continue;
     const enemy=units.some(u=>u.side==='enemy'&&same(u,tile));
@@ -85,6 +129,10 @@ export function paintMarks(parent, snapshot, plan, selected, {pos,shine,glow}) {
     const reachable=tile.kind==='reachable';
     mark(tile,color,reachable?.011:.022,true);
     const p=pos(tile,.095);
+    if(tile.flank) {
+      ring(edges,p,.14,0x33ffb7,.046,8);
+      glow(parent,...p,.43,0x49ffce,.77);
+    }
     if(reachable)continue;
     glow(parent,...p,1.33,color,.45);
     if(enemy)ring(edges,p,.467,amber,.026);
@@ -103,6 +151,23 @@ export function paintMarks(parent, snapshot, plan, selected, {pos,shine,glow}) {
     segment(edges,a,b,color,.014);
     glow(parent,...a,.63,color,.88);
     glow(parent,...b,.81,color,.97);
+  }
+  for(const volley of snapshot.volleys) {
+    for(const [i,tile] of volley.tiles.entries()) mark(tile,i?0xf97354:0xff2649,i?.022:.05,true);
+    const center=pos(volley.tiles[0],.14);
+    ring(edges,center,.42,0xff2545,.04);
+    for(const sign of [-1,1])segment(edges,center.clone().add(V(-.35,0,sign*.35)),center.clone().add(V(.35,0,-sign*.35)),0xff2545,.045);
+    const source=pos(units.find(u=>u.id===volley.id),1.04);
+    for(let i=0;i<18;i+=2)segment(edges,source.clone().lerp(center,i/18),source.clone().lerp(center,(i+1)/18),0xff744b,.015);
+  }
+  for(const sweep of snapshot.sweeps||[]) {
+    for(const tile of sweep.tiles) {
+      mark(tile,0xff7843,.027,true);
+      const p=pos(tile,.095);
+      for(const offset of [-.25,0,.25]) {
+        segment(edges,p.clone().add(V(-.2+offset,0,.26)),p.clone().add(V(.2+offset,0,-.26)),0xffb05b,.016,.009);
+      }
+    }
   }
   edges.build(false);
   fill.build(false);
@@ -167,26 +232,70 @@ export function makeEffects(layer, resources) {
       root.rotation.y=t*1.35;
     };
   }
+  function flight(event) {
+    const actor=actors.get(event.actorId);
+    const path=event.path.map(t=>pos(t));
+    return {actor,path,curve:new T.CatmullRomCurve3(path),duration:580+(path.length-1)*105};
+  }
+  async function swoop({actor,path,curve,duration},first,last) {
+    if(!actor)return;
+    const steps=path.length-1, body=actor.model, final=last===steps;
+    const clockAt=index=>Math.acos(1-2*index/steps)/Math.PI;
+    const from=clockAt(first),to=clockAt(last);
+    const lift=first===0?haloAt(path[0].clone().add(V(0,.06,0)),cyan):null;
+    const wake=joint(layer),blur=sculpt(wake,shine);
+    for(let i=-2;i<=2;i++) {
+      const head=V(i*.115,.33+.095*(i+2),-.09);
+      const tail=V(i*.205,.21+.06*(i+2),-1.11+.12*Math.abs(i));
+      segment(blur,head,tail,i%2?cyan:ice,.027,.002);
+    }
+    blur.build(false);
+    await play(duration*(to-from),t=>{
+      const p=(1-Math.cos(Math.PI*T.MathUtils.lerp(from,to,t)))/2;
+      const air=Math.sin(Math.PI*p);
+      curve.getPoint(p,actor.root.position);
+      actor.root.position.y+=.88*Math.pow(air,1.3);
+      const heading=curve.getTangent(p),yaw=Math.atan2(heading.x,heading.z);
+      body.rotation.set(.56*air+.21*p*p*p,yaw,-.14*air,'YXZ');
+      actor.setPose('attack',.045+.28*p);
+      wake.position.copy(actor.root.position);
+      wake.rotation.y=yaw;
+      wake.scale.setScalar(Math.max(.01,Math.sqrt(air)));
+      lift?.(clamp(p*3.1));
+    });
+    if(final) {
+      actor.root.position.copy(path.at(-1));
+      const settle=burst(path.at(-1).clone().add(V(0,.092,0)),cyan,.74);
+      wake.visible=false;
+      await play(205,t=>{
+        settle(t);
+        body.rotation.x=.21*(1-t)+.37*Math.sin(Math.PI*t)*Math.exp(-2*t);
+        actor.setPose('attack',.325+.675*t);
+      });
+      body.rotation.x=body.rotation.z=0;
+      actor.setPose('idle');
+    }
+  }
   async function move(event) {
     const actor=actors.get(event.targetId||event.actorId);
     if(!actor)return;
-    const warp=event.actionId==='shadowstep',fly=event.actionId==='reciprocal-pull';
+    const dash=event.actionId==='warden-step',warp=event.actionId==='shadowstep',tug=event.actionId==='reciprocal-pull';
     const path=(event.path?.length>1?event.path:[event.from,event.to]).map(t=>pos(t));
     const start=path[0],end=path.at(-1),body=actor.model;
     const color=warp||event.actionId==='gravity-tilt'?violet:cyan;
-    const lift=warp||fly?haloAt(start.clone().add(V(0,.05,0)),color):null;
-    const land=warp||fly?burst(end.clone().add(V(0,.29,0)),color):null;
+    const lift=warp||dash||tug?haloAt(start.clone().add(V(0,.05,0)),color):null;
+    const land=warp||dash||tug?burst(end.clone().add(V(0,.29,0)),color):null;
     const trail=joint(layer),blur=sculpt(trail,shine);
-    if(fly||warp||event.forced) {
+    if(tug||warp||dash||event.forced) {
       for(let i=0;i<7;i++) {
         const d=V(.07*(i-3),.12+.05*(i%3),0);
-        const mid=start.clone().lerp(end,.5).add(d).add(V(0,fly?.39:0,0));
+        const mid=start.clone().lerp(end,.5).add(d).add(V(0,tug?.39:0,0));
         segment(blur,start.clone().add(d),mid,i%2?ice:color,.004,.014);
         segment(blur,mid,end.clone().add(d),color,.014,.003);
       }
       blur.build(false);
     }
-    const duration=warp?610:fly?660:event.forced?265:Math.max(260,(path.length-1)*206);
+    const duration=dash?350:warp?610:tug?660:event.forced?265:Math.max(260,(path.length-1)*206);
     await play(duration,t=>{
       const f=clamp(t*t*(3-2*t)),u=f*(path.length-1),index=Math.min(path.length-2,Math.floor(u));
       const a=path[index],b=path[index+1];
@@ -196,9 +305,9 @@ export function makeEffects(layer, resources) {
         body.scale.setScalar(actor.size*Math.abs(Math.cos(t*Math.PI)));
       } else {
         actor.root.position.copy(a).lerp(b,u-index);
-        if(fly)actor.root.position.y+=Math.sin(t*Math.PI)*.52;
+        if(tug)actor.root.position.y+=Math.sin(t*Math.PI)*.52;
       }
-      actor.setPose(event.forced?'hit':warp?'cast':'walk',t);
+      actor.setPose(event.forced?'hit':warp?'cast':dash?'attack':'walk',dash?.1+t*.55:t);
       trail.visible=t>.12&&t<.84;
       lift?.(clamp(t*1.48));
       land?.(clamp(t*2.2-1.2));
@@ -207,11 +316,82 @@ export function makeEffects(layer, resources) {
     body.scale.setScalar(actor.size);
     actor.setPose('idle');
   }
-  async function strike(event,snapshot) {
+  async function gravityWave(event,actor) {
+    const {x:dx,z:dz}=event.direction;
+    const oldYaw=actor?.model.rotation.y;
+    if(actor)actor.model.rotation.y=Math.atan2(dx,dz);
+    const stonesPerTile=14;
+    const depths=event.tiles.map(tile=>tile.x*dx+tile.z*dz);
+    const first=Math.min(...depths),rows=Math.max(...depths)-first+1;
+    const delay=.29,waveSpan=1+delay*(rows-1);
+    const chips=new T.InstancedMesh(
+      new T.DodecahedronGeometry(1,0),
+      new T.MeshBasicMaterial({color:0xffffff}),
+      event.tiles.length*stonesPerTile,
+    );
+    chips.frustumCulled=false;
+    chips.instanceMatrix.setUsage(T.DynamicDrawUsage);
+    layer.add(chips);
+    const stone=new T.Object3D();
+    const waves=event.tiles.map((tile,index)=>{
+      const base=pos(tile,.065),forward=world(tile.x+dx,tile.z+dz,base.y).sub(base).normalize();
+      const side=V(forward.z,0,-forward.x);
+      const crest=joint(layer,...base),light=glass(.78),vapour=glass(.44);
+      crest.rotation.y=Math.atan2(forward.x,forward.z);
+      const streak=sculpt(crest,light),sheet=sculpt(crest,vapour);
+      for(let i=0;i<3;i++) {
+        const offset=-i*.19,height=.22-i*.065;
+        const tip=V(0,height,.4+offset),edge=.48-i*.025;
+        for(const sign of [-1,1]) {
+          const end=V(sign*edge,.012,offset-.045);
+          const bend=V(sign*edge*.6,height*.76,offset+.17);
+          segment(streak,tip,bend,i===0?ice:violet,.036,.027);
+          segment(streak,bend,end,violet,.027,.013);
+          sheet.face([tip,bend,end,end.clone().add(V(0,0,-.17)),tip.clone().add(V(0,-.11,-.22))],0xb774ff);
+        }
+      }
+      streak.build(false).renderOrder=4;
+      sheet.build(false).renderOrder=3;
+      const floor=glow(layer,...base,1.31,0xc578ff,0);
+      for(let s=0;s<stonesPerTile;s++)chips.setColorAt(index*stonesPerTile+s,new T.Color(s%3===0?0xc1a4db:s%3===1?0xaaa3b8:0xe9dcef));
+      return t=>{
+        const p=clamp((t*waveSpan-(depths[index]-first)*delay-.12)/.88),strength=Math.sin(Math.PI*p);
+        crest.visible=p>0&&p<1;
+        crest.position.copy(base).addScaledVector(forward,1.04*(p-.52));
+        crest.scale.y=.35+1.24*strength;
+        light.opacity=Math.min(1,strength*2.35);
+        vapour.opacity=strength*.58;
+        floor.material.opacity=strength*.88;
+        floor.position.copy(crest.position).add(V(0,.09,0));
+        for(let s=0;s<stonesPerTile;s++) {
+          const f=clamp((p-.035*(s%5))/.86),lift=Math.sin(Math.PI*f);
+          stone.position.copy(base)
+            .addScaledVector(forward,-.35+f*(.65+.045*(s%9)))
+            .addScaledVector(side,(((s*7)%17)/16-.5)*.81)
+            .add(V(0,lift*(.24+.095*(s%7)),0));
+          stone.rotation.set(s*.8+f*6,s*1.7,f*3+s);
+          stone.scale.setScalar(Math.max(.0001,lift*(.026+.009*(s%5))));
+          stone.updateMatrix();
+          chips.setMatrixAt(index*stonesPerTile+s,stone.matrix);
+        }
+      };
+    });
+    await play(655+(rows-1)*105,t=>{
+      actor?.setPose('attack',t);
+      for(const wave of waves)wave(t);
+      chips.instanceMatrix.needsUpdate=true;
+    });
+    chips.dispose();
+    if(actor) {
+      actor.model.rotation.y=oldYaw;
+      actor.setPose('idle');
+    }
+  }
+  async function strike(event,snapshot,airborne) {
     const caster=actors.get(event.actorId),target=actors.get(event.targetId);
     if(!caster||!target)return;
     const action=event.actionId,block=event.kind==='ward-intercept';
-    const magic=block||['reaction','prepared-dart','rope-dart','gravity-tilt','blindness','reciprocal-pull'].includes(action)||event.actorId.startsWith('mook')||event.actorId==='vask';
+    const magic=block||['intercept','repulse','reaction','counterspell','snare','hammer-cast','prepared-dart','rope-dart','gravity-tilt','blindness','reciprocal-pull'].includes(action)||event.actorId.startsWith('mook')||event.actorId==='vask';
     const color=block||action==='reaction'||event.actorId.startsWith('mook')?amber:event.actorId==='vask'?rose:
       ['gravity-tilt','blindness','hammer-sweep'].includes(action)?violet:event.actorId==='mercurial'?0x75ff99:cyan;
     const from=caster.root.position.clone().add(V(0,.81,0)),to=target.root.position.clone().add(V(0,.69,0));
@@ -221,7 +401,7 @@ export function makeEffects(layer, resources) {
         const mid=w.panels[0].to, axis=w.direction.x?'x':'z', side=axis==='x'?'z':'x';
         const along=event.at[axis]-caster.unit[axis];
         const f=along?(mid[axis]-caster.unit[axis])/along:0;
-        const cross=T.MathUtils.clamp(caster.unit[side]+f*(event.at[side]-caster.unit[side])-mid[side],-.5,.5);
+        const cross=T.MathUtils.clamp(caster.unit[side]+f*(event.at[side]-caster.unit[side])-mid[side],-1.5,1.5);
         const offset={x:0,z:0};
         offset[side]=cross;
         offset[axis]=w.direction[axis]*(.26-.43*Math.abs(cross));
@@ -258,7 +438,7 @@ export function makeEffects(layer, resources) {
     await play(magic?545:485,t=>{
       const charge=clamp((t-.113)/(contact-.113)),after=clamp((t-contact)/(1-contact));
       caster.setPose(magic?'cast':'attack',t);
-      if(after>0&&!block)target.setPose('hit',after);
+      if(after>0&&!block&&target!==airborne)target.setPose('hit',after);
       spark.position.copy(from).lerp(to,charge);
       core.position.copy(spark.position);
       spark.material.opacity=core.material.opacity=1-after;
@@ -270,28 +450,75 @@ export function makeEffects(layer, resources) {
     });
     caster.model.rotation.y=oldYaw;
     caster.setPose('idle');
-    if(!block)target.setPose('idle');
+    if(!block&&target!==airborne)target.setPose('idle');
   }
   async function animate(events,snapshot) {
     // Reactions are emitted before the rules commit a complete route.
     // Present each one on the triggering step, then finish the same route.
-    const route=events.find(e=>e.kind==='move'&&e.path?.length>1&&['move','reciprocal-pull'].includes(e.actionId));
+    const route=events.find(e=>e.kind==='move'&&e.path?.length>1&&['move','reciprocal-pull','warden-step'].includes(e.actionId));
+    const air=route?.actionId==='reciprocal-pull'?flight(route):null;
+    const travel=(first,last)=>air?swoop(air,first,last):move({...route,path:route.path.slice(first,last+1)});
     let reached=0;
     for(const e of events) {
       if(stopped)break;
       if(route&&route.actorId===e.targetId&&e.at&&(e.actionId==='reaction'||e.kind==='ward-intercept')) {
         const stop=route.path.findIndex(p=>same(p,e.at));
         if(stop>reached) {
-          await move({...route,path:route.path.slice(reached,stop+1)});
+          await travel(reached,stop);
           clear();
           reached=stop;
         }
       }
       const a=actors.get(e.actorId), target=actors.get(e.targetId);
-      if(e===route) {
-        if(reached<route.path.length-1)await move({...route,path:route.path.slice(reached)});
+      if(e.kind==='exchange'){
+        const from=pos(e.from),to=pos(e.to);
+        const gates=[from,to].map(p=>haloAt(p.clone().add(V(0,.1,0)),cyan));
+        await play(690,t=>{
+          const size=Math.abs(Math.cos(t*Math.PI));
+          a.root.position.copy(t<.5?from:to);
+          target.root.position.copy(t<.5?to:from);
+          a.model.scale.setScalar(size*a.size);
+          target.model.scale.setScalar(size*target.size);
+          for(const gate of gates)gate(t);
+        });
+      }else if(e.actionId==='opening-reaction'&&a&&target&&e.actorId==='silas'){
+        const from=a.root.position.clone().add(V(0,.82,0)),to=target.root.position.clone().add(V(0,.74,0));
+        const wake=burst(to,ice,1.14),pulse=haloAt(to.clone().add(V(0,-.6,0)),cyan);
+        const core=glow(layer,...from,1.38,cyan,1);
+        const yaw=a.model.rotation.y;
+        a.model.rotation.y=Math.atan2(to.x-from.x,to.z-from.z);
+        await play(520,t=>{
+          a.setPose('cast',t);
+          core.position.lerpVectors(from,to,clamp(t*2.7));
+          core.material.opacity=1-t;
+          wake(clamp((t-.3)*1.44));pulse(t);
+        });
+        a.model.rotation.y=yaw;a.setPose('idle');
+      }else if(e.kind==='trip'){
+        const grid=sculpt(layer,shine);
+        for(const cell of e.tiles)ring(grid,pos(cell,.08),.44,cyan,.025,4);
+        grid.build(false);
+        const seals=e.tiles.map(t=>haloAt(pos(t,.1),cyan));
+        await play(570,t=>{a.setPose('cast',t);for(const seal of seals)seal(t);});
+        a.setPose('idle');
+      }else if(['break','shield','impact','blast'].includes(e.kind)) {
+        const color=e.kind==='shield'?cyan:e.kind==='break'?violet:e.kind==='impact'?amber:rose;
+        const flashes=(e.tiles||[e.at]).map((tile,i)=>{
+          const p=pos(tile,.35);
+          const flash=burst(p,color,i?.65:1.04),wave=haloAt(pos(tile,.08),color);
+          return t=>{flash(t);wave(t);};
+        });
+        await play(e.tiles?620:360,t=>flashes.forEach(f=>f(t)));
+      }else if(e.kind==='tilt'&&e.tiles?.length) {
+        await gravityWave(e,a);
+      }else if(e===route) {
+        if(reached<route.path.length-1)await travel(reached,route.path.length-1);
       }else if(e.kind==='move')await move(e);
-      else if(e.kind==='damage'||e.kind==='ward-intercept'||e.kind==='status'&&['blindness','dagger','rope-dart'].includes(e.actionId))await strike(e,snapshot);
+      else if(e.kind==='damage'&&['collision','blast','gravity-tilt'].includes(e.actionId)){await play(235,t=>target.setPose('hit',t));target.setPose('idle');}
+      else if(e.kind==='damage'||e.kind==='ward-intercept'||e.kind==='status'&&['blindness','counterspell','snare','dagger','rope-dart'].includes(e.actionId)) {
+        const airborne=air&&reached>0&&reached<route.path.length-1?air.actor:null;
+        await strike(e,snapshot,airborne);
+      }
       else if(e.kind==='ward'&&a) {
         const wall=joint(layer);
         ward(wall,e.panels,pos(e.at).y,e.direction,shine,glow,false);

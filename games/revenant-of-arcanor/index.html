@@ -4,8 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#081321">
+  <link rel="icon" href="data:,">
   <title>The Revenant of Arcanor · Upper Arcanor</title>
-  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./style.css?v=13">
   <script type="importmap">
     { "imports": {
       "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -23,6 +24,13 @@
 
     <section class="battlefield" id="battlefield" aria-label="Tactical battlefield">
       <canvas id="battle-canvas" aria-label="Tap a floor tile to choose a destination or target"></canvas>
+      <div class="camera-controls" aria-label="Map camera">
+        <button id="turn-left" aria-label="Rotate left">↶</button>
+        <button id="zoom-out" aria-label="Zoom out">−</button>
+        <button id="home-view" aria-label="Reset camera">⌖</button>
+        <button id="zoom-in" aria-label="Zoom in">+</button>
+        <button id="turn-right" aria-label="Rotate right">↷</button>
+      </div>
       <div class="toast" id="toast" role="status" aria-live="polite"></div>
     </section>
 
@@ -30,17 +38,26 @@
       <div class="feedback-row">
         <div class="feedback-icon" id="feedback-icon" aria-hidden="true">✦</div>
         <p id="feedback">The terrace is yours to command.</p>
-        <div class="round-gem" aria-hidden="true"></div>
+        <button id="history" type="button">Log</button>
+        <button id="skip-phase" class="button secondary" type="button" hidden>Skip</button>
       </div>
+      <div class="objective-strip" id="objective-strip" aria-label="Seal objectives" hidden></div>
       <div class="party-strip" id="party-strip" role="group" aria-label="Select a party member"></div>
-      <div class="action-heading" id="action-meta-row"><span class="action-meta"><span id="resource-readout"></span><span id="action-scroll-hint"></span></span></div>
+      <div class="action-heading" id="action-meta-row"><span class="action-meta"><span id="resource-readout"></span><span id="action-scroll-hint"></span></span><button class="reserve-button" id="reserve-reaction" type="button" aria-pressed="false" hidden>Reserve counter</button></div>
       <div class="action-grid" id="action-grid" role="group" aria-label="Actions"></div>
       <div class="target-modes" id="target-modes" role="group" aria-label="Targeting mode" hidden></div>
+      <div class="reaction-choices" id="reaction-choices" role="group" aria-label="Reaction choice" hidden>
+        <p id="reaction-summary"></p>
+        <div class="reaction-buttons">
+          <button class="mode-button" id="reaction-use" type="button" aria-pressed="true">Use reaction</button>
+          <button class="mode-button" id="reaction-pass" type="button" aria-pressed="false">Pass</button>
+        </div>
+      </div>
       <div class="confirm-row" id="confirm-row">
         <button class="button secondary" id="cancel-button" type="button">Cancel</button>
         <button class="button primary" id="confirm-button" type="button" disabled>Choose a tile</button>
       </div>
-      <button class="button end-phase" id="end-phase" type="button"><span class="end-icon" aria-hidden="true">◈</span> End phase <span class="end-arrow" aria-hidden="true">→</span></button>
+      <button class="button end-phase" id="end-phase" type="button"><span class="end-icon" aria-hidden="true">◈</span><span id="end-label"> End phase </span><span class="end-arrow" aria-hidden="true">→</span></button>
     </section>
 
     <section class="outcome-layer" id="outcome-layer" aria-hidden="true">
@@ -49,10 +66,47 @@
         <p class="eyebrow">ENCOUNTER COMPLETE</p>
         <h2 id="outcome-title">Victory</h2>
         <p id="outcome-copy"></p>
-        <button class="button primary restart-button" id="restart-button" type="button">Restart encounter <span aria-hidden="true">↻</span></button>
+        <button id="outcome-log" class="button secondary">Battle log</button>
+        <button class="button primary restart-button" id="restart-button" type="button">Retry this setup <span aria-hidden="true">↻</span></button>
+        <button class="button secondary restart-button" id="new-setup" type="button">Choose setup</button>
       </div>
     </section>
+    <dialog id="setups" aria-labelledby="setup-title">
+      <form method="dialog">
+        <p class="eyebrow">UPPER ARCANOR</p>
+        <h2 id="setup-title">Encounter briefing</h2>
+        <fieldset class="setup-options">
+          <legend>Encounter</legend>
+          <label><input type="radio" name="encounter" value="vask" checked><span>Vask confrontation</span></label>
+          <label><input type="radio" name="encounter" value="inquiry"><span>Terrace inquiry</span></label>
+        </fieldset>
+        <p id="setup-info"></p>
+        <fieldset class="setup-options">
+          <legend>Preparation</legend>
+          <label><input type="radio" name="prep" value="control" checked><span>Control</span></label>
+          <label><input type="radio" name="prep" value="tempo"><span>Tempo</span></label>
+        </fieldset>
+        <p id="prep-info"></p>
+        <fieldset class="setup-options" id="training" hidden>
+          <legend>Companion training</legend>
+          <label><input type="radio" name="training" value="precision"><span>Silas · Fine tilt</span></label>
+          <label><input type="radio" name="training" value="braking"><span>Nilia · Braking</span></label>
+        </fieldset>
+        <p id="training-info"></p>
+        <div class="setup-buttons">
+          <button class="button primary" id="setup-start" value="start">Start encounter</button>
+          <button class="button secondary" id="setup-retry" value="retry">Retry current setup</button>
+          <button class="button secondary" id="setup-new" value="new">Shuffle formation</button>
+          <button class="button secondary" id="setup-cancel" value="cancel">Resume battle</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="log">
+      <form method="dialog"><button class="button secondary">Close</button></form>
+      <h2>Battle log</h2>
+      <div id="entries"></div>
+    </dialog>
   </main>
-  <script type="module" src="./src/main.js"></script>
+  <script type="module" src="./src/main.js?v=13"></script>
 </body>
 </html>

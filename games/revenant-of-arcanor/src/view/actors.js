@@ -80,14 +80,14 @@ function gear(hand, id, b, gems, glow) {
 // wrist centres and pelvis height define the silhouette of each fighter.
 const guards = {
   //          hip    right foot   left foot     right hand           left hand         lean
-  silas:     [.685, [-.25,-.19],[.24,.238],  [-.321,-.068,-.044],[.264,-.027,.272], .06],
-  nilia:     [.665, [-.22,.263],[.245,-.24], [.036,.025,.317],   [.224,-.076,-.023],.07],
-  sylvara:   [.66,  [-.23,-.27],[.204,.267], [-.377,.108,-.343], [.224,.116,.408],  .16],
-  lirien:    [.73,  [-.255,.16],[.208,-.139],[-.365,.298,.306],  [.321,-.054,-.031],.07],
-  vask:      [.705, [-.241,.11],[.235,-.086],[-.457,.256,.229],  [.381,.186,.325], -.055],
-  mercurial: [.641, [-.204,.298],[.187,-.281],[-.187,.086,.416], [.339,.035,-.299], .15],
-  mook1:     [.681, [-.286,.166],[.231,-.124],[-.417,.181,.268], [.244,.045,.147],  .015],
-  mook2:     [.692, [-.229,-.128],[.243,.173],[-.238,.01,.17],   [.427,.227,.221],  .01],
+  silas:     [.618, [-.21,-.255],[.17,.303], [.002,.13,.348],    [-.005,.074,.263], .19],
+  nilia:     [.62,  [-.18,.304],[.224,-.25], [-.025,.122,.337],  [.218,.012,.09],    .155],
+  sylvara:   [.606, [-.195,-.304],[.16,.33], [-.126,.146,.255],  [.144,.072,.355],   .265],
+  lirien:    [.662, [-.224,.27],[.192,-.22], [-.227,.169,.344],  [.102,.244,.191],   .195],
+  vask:      [.658, [-.187,.23],[.21,-.177], [-.116,.233,.317],  [.136,.052,.171],   .12],
+  mercurial: [.595, [-.168,.352],[.18,-.279],[-.12,.147,.396],   [.112,.213,.186],   .205],
+  mook1:     [.631, [-.208,.249],[.196,-.19],[-.171,.169,.339],  [.04,.238,.201],    .21],
+  mook2:     [.647, [-.185,-.211],[.18,.29], [-.124,.077,.171],  [.104,.235,.312],   .165],
 };
 const down=V(0,-1,0);
 function bend(upper,lower,end,endpoint,pole) {
@@ -103,7 +103,10 @@ function bend(upper,lower,end,endpoint,pole) {
 }
 
 export function makeActor(parent, id, mat, shine, glow) {
-  const outfit=wardrobe[id], skin=outfit[4], size=outfit[5];
+  const keeper=id==='mook3'||id==='mook4';
+  if(id==='mook3')id='mook1';
+  if(id==='mook4')id='mook2';
+  const outfit=keeper?[0x262940,0x236779,0x20435c,0x121829,0x92eaff,1.02]:wardrobe[id], skin=outfit[4], size=outfit[5];
   const high=id==='lirien', syl=id==='sylvara', nilia=id==='nilia', mage=id==='vask', mook=id.startsWith('mook');
   const root=joint(parent), model=joint(root), rig={};
   model.scale.setScalar(size);
@@ -112,6 +115,7 @@ export function makeActor(parent, id, mat, shine, glow) {
   dress(rig,mat,id,outfit);
 
   const [hipHeight,rightFoot,leftFoot,rightHand,leftHand,lean]=guards[id];
+  const twoHanded=nilia||id==='silas';
   const across=V(...rightHand).sub(V(...leftHand)).normalize();
   const stance=[];
   for(const side of ['left','right']){
@@ -125,7 +129,7 @@ export function makeActor(parent, id, mat, shine, glow) {
     legs(thigh,calf,foot,mat,id,outfit,s);
     arms(arm,fore,mat,id,outfit);
     const g=sculpt(hand,mat);
-    fingers(g,id,s,nilia||syl||armed&&!mage&&!mook,skin);
+    fingers(g,id,s,twoHanded||syl||armed&&!mage&&!mook,skin);
     if(armed) {
       const magic=sculpt(hand,shine);
       gear(hand,id,g,magic,glow);
@@ -141,42 +145,53 @@ export function makeActor(parent, id, mat, shine, glow) {
     bend(thigh,calf,foot,V(x,(high||syl?.132:.096)-hipHeight,z),V(.43*s,0,1));
     foot.rotation.y=s*(z<0?.94:.14);
     foot.quaternion.premultiply(thigh.quaternion.clone().multiply(calf.quaternion).invert());
-    bend(arm,fore,hand,V(...(s===1?leftHand:rightHand)),V(s*.69,-.47,-1));
-    if(nilia) {
+    // Drop the elbows below the wrists, close to the ribs. Both gripping
+    // hands share the same shaft axis, including the pommel-side hand.
+    bend(arm,fore,hand,V(...(s===1?leftHand:rightHand)),V(s*.29,-1,-.38));
+    if(twoHanded) {
       hand.quaternion.setFromUnitVectors(V(0,0,1),across);
-      hand.rotateZ(Math.PI/2);
+      hand.rotateZ(nilia?Math.PI/2:1.28);
     } else if(armed) {
-      const pitch=mage||mook?-.7:syl?-.12:id==='silas'?.72:high?-.51:.24;
-      const yaw=syl?-2.65:high?-.95:id==='silas'?-.04:.04;
-      hand.rotation.set(pitch-lean,yaw,syl||id==='silas'?1.46:.35,'YXZ');
+      const pitch=mage||mook?-.52:syl?-.47:high?-.68:-.06;
+      const yaw=syl?-.51:high?-.89:.04;
+      hand.rotation.set(pitch-lean,yaw,syl?1.46:.35,'YXZ');
     } else hand.rotation.set(syl?-.16:-.31,.1*s,s*.11);
     hand.quaternion.premultiply(arm.quaternion.clone().multiply(fore.quaternion).invert());
     stance.push({foot,planted:foot.quaternion.clone()});
   }
   const turn=high?.23:syl?-.21:nilia?.11:id==='silas'?-.145:0;
   spine.rotation.set(lean,turn,high?.045:0,'YXZ');
-  head.rotation.set(-lean-.34,high?-.15:syl?.17:nilia?.17:0,0,'YXZ');
+  head.rotation.set(-lean-.17,high?-.15:syl?.17:nilia?.17:0,0,'YXZ');
   // Retarget the clip's idle deltas about the authored guard. Preserve the
   // source motion at full weight on attacks, casts, locomotion and falls.
   const rest=Object.entries(rig).map(([name,part])=>({name,part,pose:part.quaternion.clone()}));
   applyMotion(rig,'idle',0);
   for(const joint of rest) {
     joint.inverse=joint.part.quaternion.clone().invert();
-    joint.weight=joint.name.includes('Leg')?.045:joint.name==='hips'?.14:joint.name==='head'?.65:.42;
+    joint.weight=joint.name.includes('Leg')?.045:joint.name==='hips'?.14:joint.name==='head'?.65:
+      twoHanded&&joint.name!=='spine'?0:.42;
   }
   const delta=new T.Quaternion(),identity=new T.Quaternion();
+  const phase=(id.charCodeAt(0)+id.charCodeAt(id.length-1))*.51+(keeper?1.2:0);
   let pose='idle', progress=0;
   function tick(time) {
     applyMotion(rig,pose,time+(id.length+id.charCodeAt(0))*.2,{progress});
+    spine.position.y=.064;
     if(pose==='idle') {
       for(const {part,pose:guard,inverse,weight} of rest){
         delta.multiplyQuaternions(inverse,part.quaternion).slerp(identity,1-weight);
         part.quaternion.multiplyQuaternions(guard,delta);
       }
+      const breath=Math.sin(time*2.52+phase);
+      spine.position.y+=.012*breath;
+      spine.rotateX(.024*breath);
+      spine.rotateY(.036*Math.sin(time*1.65+phase));
+      head.rotateX(-.016*breath);
     }
     for(const {foot,planted} of stance)foot.quaternion.copy(pose==='idle'?planted:identity);
     model.position.y=pose==='fall'?-size*T.MathUtils.smoothstep(progress,.1,.49)*.63:pose==='idle'?(hipHeight-.751)*size:0;
   }
+  tick(0);
   return {root,model,rig,size,tick,setPose(name,t=0){pose=name;progress=t;}};
 }
 
@@ -187,12 +202,25 @@ export function labelFor(unit, selected) {
     ctx.font='bold 39px Georgia, serif';
     ctx.shadowColor='#080c22'; ctx.shadowBlur=9;
     ctx.strokeStyle='#10142c'; ctx.lineWidth=7;
-    const text=unit.id.startsWith('mook')?'':unit.name;
+    const status=unit.exposed?'OPEN':unit.blinded?'BLIND':unit.suppressed?'COUNTERED':unit.charging?'WINDUP':
+      unit.ambush?'AMBUSH':unit.riposte?'RIPOSTE':'';
+    const text=status||(unit.id==='mercurial'?'Mercurial '+Math.max(0,unit.hp-4)+'/6':unit.keeper?(unit.channeling?'Keeper':'Broken'):unit.reserve?'Reserve':unit.aiming?'Casting':unit.id.startsWith('mook')?'':unit.name);
+    if(unit.id==='mercurial'&&!status)ctx.font='bold 34px Georgia, serif';
+    if(unit.channeling)ctx.fillStyle='#aaeaff';
+    if(unit.aiming)ctx.fillStyle='#ffae98';
+    if(status) {
+      ctx.font='bold 45px Arial, sans-serif';
+      ctx.fillStyle=status==='OPEN'?'#9fffea':status==='WINDUP'?'#ffab88':'#ffdc78';
+    }
     ctx.strokeText(text,w/2,50); ctx.fillText(text,w/2,50);
     ctx.fillStyle='#141328'; ctx.fillRect(70,65,180,25);
     ctx.shadowBlur=0;
+    if(unit.reactionReady || unit.counter==='ready'){
+      ctx.fillStyle='#9df7ff';ctx.font='bold 48px Arial';ctx.strokeText('✧',43,94);ctx.fillText('✧',43,94);
+    }
     ctx.fillStyle='#4b3546'; ctx.fillRect(75,70,170,15);
-    ctx.fillStyle=unit.side==='party'?'#6df895':'#ff5169';ctx.fillRect(75,70,170*unit.hp/unit.maxHp,15);
+    ctx.fillStyle=unit.side==='party'?'#6df895':'#ff5169';if(unit.id==='mercurial')ctx.fillStyle='#ffce62';
+    ctx.fillRect(75,70,170*(unit.id==='mercurial'?(unit.hp-4)/6:unit.hp/unit.maxHp),15);
     if(unit.mindSeized||unit.stunned||unit.offBalance||unit.blinded) {
       ctx.translate(43,76); ctx.rotate(Math.PI/4);
       ctx.fillStyle='#2e153f'; ctx.fillRect(-18,-18,36,36);
