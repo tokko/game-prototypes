@@ -1,0 +1,37 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>prop dump</title>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type="module">
+// The Tevy models are Meshopt and KTX2 compressed, which Blender cannot read. The browser decodes them
+// into plain arrays in world space; the textures are not needed, every piece is repainted.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+
+const renderer = new THREE.WebGLRenderer();
+const ktx2 = new KTX2Loader().setTranscoderPath('/three/examples/jsm/libs/basis/').detectSupport(renderer);
+const loader = new GLTFLoader().setKTX2Loader(ktx2).setMeshoptDecoder(MeshoptDecoder);
+
+window.dump = async (file) => {
+  const gltf = await loader.loadAsync('/src/' + file);
+  gltf.scene.updateMatrixWorld(true);
+  const prims = [];
+  gltf.scene.traverse((object) => {
+    if (!object.isMesh) return;
+    const { position, uv } = object.geometry.attributes;
+    const pos = [], uvs = [], v = new THREE.Vector3(), t = new THREE.Vector2();
+    for (let i = 0; i < position.count; i++) {
+      v.fromBufferAttribute(position, i).applyMatrix4(object.matrixWorld);
+      pos.push(v.x, v.y, v.z);
+      if (uv) t.fromBufferAttribute(uv, i);
+      uvs.push(t.x, t.y);
+    }
+    const index = object.geometry.index ? Array.from(object.geometry.index.array) : [...Array(position.count).keys()];
+    prims.push({ name: object.name, pos, uvs, index });
+  });
+  return prims;
+};
+window.ready = true;
+</script>

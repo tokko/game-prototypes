@@ -1,0 +1,56 @@
+{
+  "wolf": {
+    "path": "/assets/chars/wolf.{level}.glb", "levels": ["L0", "L1", "L2"], "height": 2.3, "mergedLevels": 1,
+    "coat": "/assets/chars/wolf_coat.webp", "coatAll": "/assets/chars/wolf_coat_all.webp",
+    "clips": ["/assets/chars/wolf.clips"],
+    "sockets": ["Cast_L", "Cast_R", "Cast_Chest", "Head", "Hips", "Foot_L", "Foot_R", "Eye_L", "Eye_R"],
+    "attributes": { "_chest": 1, "_manet": 1, "_maneh": 4 }
+  },
+  "minotaur": {
+    "path": "/assets/chars/minotaur.{level}.glb", "levels": ["L0", "L1", "L2"], "height": 2.6, "mergedLevels": 1,
+    "clips": ["/assets/chars/minotaur.clips"],
+    "sockets": ["Cast_L", "Cast_R", "Cast_Chest", "Head", "Hips", "Foot_L", "Foot_R", "Eye_L", "Eye_R"]
+  },
+  "naga": {
+    "path": "/assets/chars/naga.{level}.glb", "levels": ["L0", "L1", "L2"], "height": 2.2, "mergedLevels": 1,
+    "clips": ["/assets/chars/naga.clips"], "tail": "/assets/chars/naga.tail.json",
+    "sockets": ["Cast_L", "Cast_R", "Cast_Chest", "Head", "Hips", "Eye_L", "Eye_R", "Tail_1", "Tail_26", "Censer", "Tail_Tip"]
+  },
+  "reaver": {
+    "path": "/assets/enemies/reaver.{level}.glb", "levels": ["E0", "E1", "E2"], "height": 1.8, "mergedLevels": 2,
+    "clips": ["/assets/enemies/reaver.clips", "/assets/enemies/ashen.clips"],
+    "sockets": ["Weapon", "Shield", "Focus", "Head"], "weapons": { "Weapon": "Axe", "Shield": "Shield" },
+    "attributes": { "_glow": 0, "_sash": 0 }
+  },
+  "bowman": {
+    "path": "/assets/enemies/bowman.{level}.glb", "levels": ["E0", "E1", "E2"], "height": 1.75, "mergedLevels": 2,
+    "clips": ["/assets/enemies/bowman.clips", "/assets/enemies/ashen.clips"], "snapTurn": 40,
+    "sockets": ["Weapon", "Shield", "Focus", "Head"], "weapons": { "Weapon": "Bow", "Focus": "Arrow" },
+    "attributes": { "_glow": 0, "_sash": 0 }
+  },
+  "hexer": {
+    "path": "/assets/enemies/hexer.{level}.glb", "levels": ["E0", "E1", "E2"], "height": 1.8, "mergedLevels": 2,
+    "clips": ["/assets/enemies/hexer.clips", "/assets/enemies/ashen.clips"], "snapTurn": 40,
+    "sockets": ["Weapon", "Shield", "Focus", "Head"], "weapons": { "Weapon": "HexStaff" },
+    "attributes": { "_glow": 1, "_sash": 1 }
+  },
+  "brute": {
+    "path": "/assets/enemies/brute.{level}.glb", "levels": ["E0", "E1", "E2"], "height": 2.5, "mergedLevels": 2,
+    "clips": ["/assets/enemies/brute.clips"],
+    "sockets": ["Weapon", "Shield", "Focus", "Head"], "weapons": { "Weapon": "Maul" }, "element": "#C0283A",
+    "attributes": { "_sash": 0 }
+  },
+  "ritualist": {
+    "path": "/assets/enemies/ritualist.{level}.glb", "levels": ["E0", "E1", "E2"], "height": 1.9, "mergedLevels": 2,
+    "clips": ["/assets/enemies/ritualist.clips"],
+    "sockets": ["Weapon", "Shield", "Focus", "Head"], "weapons": { "Weapon": "CarvingStaff" }, "element": "#FFB36B", "robe": "thigh|lowerarm",
+    "attributes": { "_glow": 1, "_sash": 1 }
+  },
+  "magister": {
+    "path": "/assets/enemies/magister.{level}.glb", "levels": ["E0", "E1", "E2"], "height": 2.3, "mergedLevels": 2, "robeCoat": true,
+    "clips": ["/assets/enemies/magister.clips"],
+    "sockets": ["Weapon", "Shield", "Focus", "Head"], "weapons": { "Weapon": "SornStaff" }, "robe": "thigh|lowerarm",
+    "nodes": ["Orb_frost", "Orb_fire", "Orb_storm", "Orb_stone", "Orb_void"],
+    "attributes": { "_chest": 1, "_glow": 1, "_sash": 1 }
+  }
+}

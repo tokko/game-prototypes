@@ -1,0 +1,35 @@
+Make one painted concept screenshot of a third-person fantasy action game, as if captured from the running game. Landscape 16:9.
+
+ATTACHED SHEETS
+- naga-body.png: Ysra, the caster. Use it for her body, the back of her hood, her dress, her jewellery, the censer, and the length and thickness of her tail.
+- naga-head.png: use it for her hood, her crest of tendrils and her profile.
+- werewolf-body.png: Varn, small, at the side. Use it for his build, mane and kilt.
+The attached images are character sheets. Use them only for the design of the characters named below. Do not copy their grey background, their grid of six views or their A-pose: the characters are in the scene, in the poses described.
+
+STYLE
+Stylised painterly dark fantasy, like an oil sketch in motion. Every surface is built from three or four flat values with visible directional brush strokes at the borders between them. No smooth gradients on forms and no photographic detail. Shadows are violet (#4B3F6B) and keep their colour; lights are warm (#FFE0B8). The world is muted and sits in the middle values, so that magic is the only fully saturated, fully bright thing in the picture. Depth is told in three flat layers: dark detailed foreground, mid-value middle ground, pale hazy distance. Edges are sharp on the lit side of a form and soft or lost on the shadow side. A fine canvas grain lies over everything.
+
+THE MOMENT
+A cataclysm, the largest kind of spell in the game, one breath before it strikes. Ysra the naga has released a ritual of Tide called Spring Tide in a birch wood. A great moon has risen where no moon was, the dusk has turned to blue-green night, and water has welled up out of the ground and lifted her enemies off their feet. In the next instant the tide will go out towards the moon as one wall of water.
+
+CAMERA
+The game's witness camera: 10 m behind Ysra and 4.5 m above the ground, low and wide, vertical field of view 62 degrees. The upper 55 percent of the picture is sky seen between and above the tree trunks. Ysra and her circle are in the foreground, left of centre. The flood begins 8 m beyond her and fills the middle distance. The moon stands above the flood, in the centre.
+
+SCENE
+Silverholt, a birch wood: white trunks (#E6E0D6 with black bark marks) 12 to 18 m tall standing 4 to 7 m apart, bare to 5 m, under a thin canopy of pale leaves that lets the sky through. Leaf litter on dark soil.
+- Sky: blue-green night (#1C2E44). At the left edge, low, a last faint salmon line of dusk.
+- The moon: full, pale jade white (#DDEFE2) with soft violet seas (#4A3A6E), painted in curved brush strokes, standing low between the trunks. It is large: one sixth of the picture's height across.
+- The flood: dark green water (#0F4A3E, deepest parts #0A2A2C) stands 1.2 m deep among the trunks in a wide band 25 m across. Its near edge is a sharp curved line on the forest floor, as if held by glass: this is the shape the player drew. The moon lies on the water as a path of long pale strokes. The white trunks rise out of the water and are mirrored in it. Fallen leaves float on it.
+- In the water, lifted off the ground and drifting, cloth and straps floating upwards: four of the Ashen. The enemies are the Ashen: drained people in soot-black leather, ash-grey cloth and rust iron, with crimson (#8E1F2B) only on banners, sashes and shield emblems. Their faces are always hidden by a helm, a hood or a mask. A few flakes of ash rise from each of them. Two Reavers whose round shields with a crimson wheel float beside them, a hooded Bowman with his bow adrift, and a Hexer in a long coat and a blank iron mask whose iron staff sinks. Strings of pale bubbles rise from them.
+- Mist: a cold pale mist (#B9CFC6) pours from Ysra's censer, runs along the ground and spreads over the surface of the water.
+- Far back at the right, beyond the water: one giant birch with a grey leafless crown, and beside it an iron spike 9 m tall with a small cage of pale light at its top. A hair-thin pale thread rises from the cage into the sky.
+
+CHARACTERS
+- Ysra, seen from behind and a little from her left: a naga, as on the sheet: a woman's upper body on a thick serpent tail about 6 m long, no legs. An open cobra hood with a pale inside frames her face. Jade-green iridescent scales with a cream belly, a crest of long scaled tendrils edged in violet in place of hair, golden slit eyes, bronze disc earrings, armlets and bracers, a layered dark violet dress with bronze-trimmed panels, a chain belt with a small bronze censer ball hanging from it, from which a thin cold mist falls. She is upright, both arms raised towards the moon, hood wide open, her crest of tendrils lifting and drifting as if under water. One full turn of her tail lies in a ring around the centre of her circle; the rest of the tail is coiled behind her. The bronze censer stands on the ground in front of her and pours mist. Her ritual circle is cut into the forest floor around her: an outer trench of 3.2 m radius with a film of water running in it and a low wall of green-white light rising from it, rings inside, five round sockets each holding a sign shaped like a curling wave crest. Its lines are jade green (#2F8F74) with foam-white cores (#E4F2E6) and look carved and chalked by hand.
+- Varn, small, 5 m to the right of the circle, standing guard and looking out to the right: a lean werewolf mage, 2.3 m tall, upright on digitigrade legs, as on the sheet: wolf head with a long muzzle, a spiky mane swept back from the skull and down the neck, long clawed hands, thin glowing veins on face, chest and arms, a torn charcoal kilt of ragged strips, a leather belt with a round rune disc, a crystal shard and fang charms. No armour, no weapon, no cloak. Frost coat: white fur (#EEF1F5) with blue-grey shadows, pale ice-blue veins and eyes, a white plume of breath.
+
+LIGHT AND PALETTE
+The moon is the key light and shines towards the camera: every trunk, Ysra's hood and shoulders, and the wolf have a pale jade rim (#CFE6DC), and long trunk shadows fall towards the camera. The circle lights Ysra from below in green. Palette: deep river green, jade, foam white, cold mist, bronze (#B08A4A) on her jewellery and censer, violet (#4A3A6E) in her dress and in the moon's seas, white trunks. The water is green and alive.
+
+AVOID
+any interface, text, numbers, health bars, icons or logos; photo-realism; a smooth plastic 3D render; anime, cartoon or comic outlines; depth-of-field blur; motion blur that hides the forms; lens flare; full daylight or a blue sky; extra party members; humans in the party; weapons, armour, cloaks or saddles on the party; the sheets' grey background, grid or A-pose; a border, a watermark, a signature; ice, snow, frost or blue-white crystals anywhere (this is water, not Frost); blue water; a storm or lightning; a tsunami already breaking; the sea or a beach; a crescent moon; a second moon; a mermaid or a fish tail (her tail is a serpent's); legs on the naga; green poison or slime; the minotaur and the heron (they are out of frame).

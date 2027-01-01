@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Attuned</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#1B1526">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles/base.css">
+  <link rel="stylesheet" href="./styles/hud-desktop.css">
+  <link rel="stylesheet" href="./styles/hud-phone.css">
+  <link rel="stylesheet" href="./styles/menus.css">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/build/three.module.js", "three/addons/": "./vendor/three/examples/jsm/" } }
+  </script>
+  <link rel="modulepreload" href="./vendor/three/build/three.core.js">
+  <link rel="modulepreload" href="./vendor/three/build/three.module.js">
+  <link rel="modulepreload" href="./vendor/three/examples/jsm/loaders/GLTFLoader.js">
+  <link rel="modulepreload" href="./vendor/three/examples/jsm/loaders/DRACOLoader.js">
+  <link rel="modulepreload" href="./vendor/three/examples/jsm/utils/BufferGeometryUtils.js">
+  <link rel="modulepreload" href="./vendor/three/examples/jsm/utils/SkeletonUtils.js">
+  <link rel="modulepreload" href="./src/boot.js">
+  <link rel="modulepreload" href="./src/modules.js">
+  <link rel="modulepreload" href="./src/assets.js">
+  <link rel="modulepreload" href="./src/data/index.js">
+  <script>
+    // A module that does not parse never runs, so it cannot report itself: name the file here.
+    addEventListener('error', (event) => {
+      if (!event.filename || document.body.dataset.started) return;
+      const note = document.getElementById('note');
+      const file = event.filename.replace(new URL('./', location.href).href, '');
+      note.textContent = `The game could not start: ${file} line ${event.lineno}: ${event.message}`;
+      note.hidden = false;
+    });
+  </script>
+</head>
+<body>
+  <canvas id="view"></canvas>
+  <div id="ui"></div>
+  <div id="note" role="status"></div>
+  <script type="module" src="./src/boot.js"></script>
+</body>
+</html>

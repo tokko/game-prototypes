@@ -1,0 +1,216 @@
+/* The phone arrangement (VISUAL.md 12), in CSS pixels of 844 x 390 with safe edges of 48, 48 and 21.
+   Anchors stand on the safe corners; each block is placed from its anchor. */
+
+.p {
+  --l: max(16px, var(--safe-left));
+  --r: max(16px, var(--safe-right));
+  --b: max(16px, var(--safe-bottom));
+  --t: var(--safe-top);
+  --cap-left: min(-120px, calc(50vw - var(--r) - 489px));     /* never under the ward button */
+}
+.p .tl { left: var(--l); top: var(--t); }
+.p .tc { left: 50%; top: var(--t); }
+.p .tr { left: calc(100% - var(--r)); top: var(--t); }
+.p .bc { left: 50%; top: calc(100% - var(--b)); }
+.p .br { left: calc(100% - var(--r)); top: calc(100% - var(--b)); }
+.p .bl { left: var(--l); top: calc(100% - var(--b)); }
+
+/* portraits in a row; bars down to y 70 */
+.p .member { top: 4px; width: 52px; height: 66px; }
+.p .m0 { left: 4px; }
+.p .m1 { left: 62px; }
+.p .m2 { left: 120px; }
+.p .m3 { left: 178px; }
+.p .face { left: 0; top: 0; width: 52px; height: 52px; }
+.p .face::after { border-width: 2px; }
+.p .own .face::after { border-width: 3px; }
+.p .member .bars { position: absolute; left: 4px; top: 54px; width: 44px; isolation: isolate; }
+.p .member .bars::before { content: ''; position: absolute; inset: -2px; z-index: -1; background: rgb(27 21 38 / 0.72); }
+.p .member .bars .ward { height: 3px; margin-bottom: 1px; }
+.p .member .bars .health { height: 4px; margin-bottom: 1px; }
+.p .member .bars .mana .cells { height: 1px; margin-bottom: 1px; }
+.p .member .bars .cells > .empty { -webkit-mask: none; mask: none; opacity: 0.25; }
+.p .member > .pips { position: absolute; left: -2px; top: 40px; height: 14px; gap: 1px; }
+.p .member > .pips .pip { width: 14px; height: 14px; }
+.p .member .coin { left: 36px; top: -4px; width: 20px; height: 20px; }
+.p .member .say { left: 0; top: 72px; font-size: 12px; }
+.p .member .orders { display: none; }
+
+.p .target { left: max(-120px, calc(var(--l) + 238px - 50vw)); top: 8px; width: 240px; height: 36px; }
+.p .target .head { height: 18px; font-size: 13px; }
+.p .target .head .pips { transform: scale(0.85); }
+.p .target .element { width: 14px; height: 14px; }
+.p .target .ward { width: 240px; height: 5px; margin-top: 1px; }
+.p .target .health { width: 240px; height: 8px; margin-top: 1px; }
+.p .target .poise { width: 240px; height: 3px; margin-top: 1px; }
+.p .target .rite { font-size: 11px; }
+.p.planted .target { top: 84px; }
+
+.p .tr .round { top: 8px; width: 44px; height: 44px; }
+.p .tr .map { left: -102px; }
+.p .tr .halt { left: -46px; }
+.p .round .label { position: absolute; left: -6px; right: -6px; bottom: 1px; font-size: 11px; text-align: center; letter-spacing: 0.04em; }
+.p .round .mark ~ .label { bottom: 2px; }
+.p .map .mark { inset: 12% 26% 36%; }
+
+.p .paused { left: -150px; top: 50px; width: 300px; height: 20px; font-size: 16px; font-variant-caps: small-caps; }
+.p .paused::before, .p .paused::after { width: 60px; }
+.p .hints { position: absolute; left: -90px; top: 76px; width: 180px; text-align: center; font-size: 12px; }
+.p .hints p { margin: 2px 0; }
+.p.held .news, .p.held .target, .p.held .prompt { display: none; }
+
+/* capacitor */
+.p .capacitor { left: var(--cap-left); top: -49px; width: 240px; height: 46px; --ward-y: 0px; --mana-y: 24px; }
+.p .capacitor::before { content: ''; position: absolute; inset: -4px -6px 8px; background: rgb(27 21 38 / 0.55); border-radius: 4px; }
+.p .capacitor > .ward { left: 0; top: 0; width: 240px; height: 6px; }
+.p .capacitor > .health { left: 0; top: 11px; width: 240px; height: 8px; }
+.p .capacitor > .num { right: 2px; top: 8px; font-size: 11px; line-height: 14px; }
+.p .capacitor > .mana { left: 0; top: 24px; width: 240px; height: 9px; }
+.p .capacitor > .mana .cells { height: 4px; }
+.p .capacitor > .mana .bottom { margin-top: 1px; }
+.p .capacitor > .coin { position: absolute; left: -38px; top: 2px; width: 32px; height: 32px; border-radius: 50%; transform: rotate(90deg); transition: transform 0.2s; }
+.p .capacitor > .coin.death { transform: rotate(-90deg); }
+/* narrow screens: the line stops short of the order slots, and the coin sits on the capacitor, clear of the stick */
+@media (max-width: 800px) {
+  .p .paused { left: -90px; width: 180px; }
+  .p .paused::before, .p .paused::after { width: 24px; }
+  .p .capacitor > .coin { left: -6px; top: -36px; }
+}
+.p .pipsrow { position: absolute; left: calc(var(--cap-left) + 84px); top: -65px; display: flex; gap: 8px; }
+.p .pipsrow i { width: 8px; height: 8px; transform: rotate(45deg); border: 1px solid var(--signal); background: var(--ink); }
+.p .pipsrow i.lit { background: var(--signal); }
+
+/* the floating stick, at rest at (140, 285) */
+.p .stick {
+  position: absolute;
+  left: calc(var(--l) + 92px);
+  top: calc(100% - var(--b) - 84px);
+  width: 124px;
+  height: 124px;
+  margin: -62px 0 0 -62px;
+  border: 2px solid rgb(232 220 192 / 0.3);
+  border-radius: 50%;
+  background: rgb(27 21 38 / 0.22);
+}
+.p .stick.active { border-color: rgb(232 220 192 / 0.65); background: rgb(27 21 38 / 0.35); }
+.p .stick .knob { position: absolute; left: 32px; top: 32px; width: 56px; height: 56px; border: 2px solid var(--bronze); border-radius: 50%; background: rgb(27 21 38 / 0.7); }
+
+/* the right thumb's cluster, from the corner (796, 369) */
+.p .br .round, .p .thumb, .p .att { position: absolute; }
+.p .attack { left: -92px; top: -92px; width: 76px; height: 76px; }
+.p .resume { left: -92px; top: -92px; width: 76px; height: 76px; }
+.p .resume .mark { inset: 20% 24% 34%; }
+.p .round.resume .label { bottom: 9px; }
+.p .thumb { width: 56px; height: 56px; border-radius: 50%; }
+.p .thumb.s1 { left: -173px; top: -66px; }
+.p .thumb.s2 { left: -163px; top: -125px; }
+.p .thumb.s3 { left: -119px; top: -166px; }
+.p .thumb.s4 { left: -60px; top: -171px; }
+.p .thumb.pressed { transform: scale(0.92); }
+.p .br.holding > .control:not(.pressed, .cancel) { opacity: 0.3; }
+.p .thumb .key { display: none; }
+.p .thumb .cost { left: 50%; right: auto; bottom: 1px; transform: translateX(-50%); font-size: 11px; }
+.p .thumb .secs { font-size: 14px; }
+.p .thumb .flag { left: 50%; right: auto; transform: translateX(-50%); }
+.p .ward.round { left: -241px; top: -60px; width: 56px; height: 56px; }
+.p .call { left: -140px; top: -217px; width: 48px; height: 48px; }
+.p .stance.round { left: -56px; top: -243px; width: 48px; height: 48px; background: conic-gradient(var(--bronze) var(--planting, 0deg), rgb(27 21 38 / 0.74) 0); }
+.p .call .mark, .p .stance .mark { inset: 14% 24% 32%; }
+.p .cancel { left: -124px; top: -277px; width: 56px; height: 56px; border-color: #C0283A; }
+
+.p .att { left: -218px; top: -165px; width: 64px; height: 64px; border: 2px solid var(--bronze); border-radius: 50%; background: rgb(27 21 38 / 0.8); }
+.att .face { position: absolute; left: -2px; top: -2px; width: 64px; height: 64px; overflow: visible; pointer-events: none; }
+.att .core { fill: none; stroke: var(--signal); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; color: var(--signal); }
+.att .rimarc { fill: none; stroke: rgb(232 220 192 / 0.25); stroke-width: 4; }
+.att .rimarc.lit { stroke: var(--signal); }
+.att .rimarc.hint { stroke-width: 8; animation: pulse 0.4s ease-in-out infinite alternate; }
+.att .afterglow { fill: none; stroke-width: 3; }
+.att .art { position: absolute; inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); border-radius: 50%; }
+.att.coin .art { transform: rotate(90deg); transition: transform 0.2s; }
+.att.coin.death .art { transform: rotate(-90deg); }
+.att .sweep { position: absolute; inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); border-radius: 50%; }
+.att .secs { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+.att .name { position: absolute; right: 66px; top: 22px; font-size: 12px; white-space: nowrap; }
+.att .ghost { position: absolute; left: -22px; top: -22px; width: 104px; height: 104px; overflow: visible; pointer-events: none; opacity: 0.65; }
+.att .ghost .way { fill: none; stroke: var(--parchment); stroke-dasharray: 3 5; }
+.att .ghost .dot { fill: var(--ink); }
+.att .ghost:not(.off) ~ .name { right: 80px; }
+.att .name .glyph, .flick .name .glyph { display: inline-block; width: 14px; height: 14px; margin-right: 3px; vertical-align: -2px; }
+.att.pressed { border-color: #FFF; }
+
+.flicks { position: absolute; inset: 0; pointer-events: none; }
+.flick { position: absolute; left: 0; top: 0; width: 200px; height: 200px; }
+.flick > svg { width: 100%; height: 100%; }
+.flick .name { position: absolute; left: 0; right: 0; bottom: 100%; text-align: center; font-size: 16px; white-space: nowrap; }
+.flick .sector > path { fill: var(--dark); fill-opacity: 0.93; stroke: var(--ink); stroke-width: 3; }
+.flick .sector.current > path { stroke: var(--parchment); stroke-width: 2; }
+.flick .sector.picked > path { fill: var(--signal); }
+.flick .sector .mark { color: var(--signal); }
+.flick .sector text { fill: var(--parchment); font-size: 12px; text-anchor: middle; }
+.flick .sector circle { fill: var(--ink); stroke: var(--parchment); stroke-width: 1; }
+.flick .sector circle.lit { fill: #FFF; }
+.flick .sector.picked .mark { color: var(--ink); }
+.flick .sector.picked text { fill: var(--ink); text-shadow: none; }
+
+/* interact, news, defeat */
+.p .prompt { left: -28px; top: -107px; width: 56px; height: 56px; border: 2px solid var(--bronze); border-radius: 50%; background: rgb(27 21 38 / 0.8); }
+.p .prompt .mark { position: absolute; inset: 24%; }
+.p .prompt span { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); white-space: nowrap; font-size: 12px; }
+.p .news { left: 0; top: calc(80px - 100vh + var(--b)); font-size: 16px; }
+.p .fallen { left: 0; top: calc(-50vh + var(--b)); font-size: 16px; }
+
+/* overhead view */
+.p .ritual .seats { left: -92px; top: 10px; gap: 6px; }
+.p .ritual .seat { width: 32px; height: 32px; }
+.p .ritual .title { left: -92px; top: 46px; width: 184px; height: 20px; font-size: 16px; }
+.p .ritual .chip { width: 10px; height: 10px; }
+.p .ritual .gauge { left: -92px; top: 70px; width: 184px; height: 5px; }
+.p .forms { left: calc(var(--cap-left) + 26px); top: -87px; gap: 4px; }
+.p .forms .form { width: 28px; height: 28px; opacity: 0.7; background: rgb(27 21 38 / 0.6); }
+.p .forms .form.lit { opacity: 1; }
+.p .world .reaction { font-size: 12px; }
+.p .world .reaction.first { font-size: 16px; }
+
+/* paused: the portraits stand in a column with their order slots */
+.p.held .member { left: 8px; width: 64px; height: 64px; }
+.p.held .m0 { top: 44px; }
+.p.held .m1 { top: 114px; }
+.p.held .m2 { top: 184px; }
+.p.held .m3 { top: 254px; }
+.p.held .face { width: 64px; height: 64px; }
+.p.held .member .bars, .p.held .member .say, .p.held .member > .pips { display: none; }
+.p.held .member .orders { display: block; }
+.p.held .member .orders .order { position: absolute; top: 10px; width: 44px; height: 44px; }
+.p.held .member .orders .order:nth-child(1) { left: 70px; }
+.p.held .member .orders .order:nth-child(2) { left: 118px; }
+.p.held .member .orders .order:nth-child(3) { left: 166px; }
+.p.held .member .coin { left: 46px; }
+
+/* short screens: the two top buttons of the cluster move left, the column closes up */
+.p.compact .stance.round { left: -192px; top: -217px; }
+.p.compact .cancel { left: -260px; top: -221px; }
+.p.compact.planted .target, .p.compact.planted .target .ward, .p.compact.planted .target .health, .p.compact.planted .target .poise { width: 200px; }
+.p.compact.held .member { width: 52px; height: 52px; }
+.p.compact.held .face { width: 52px; height: 52px; }
+.p.compact.held .m0 { top: 40px; }
+.p.compact.held .m1 { top: 96px; }
+.p.compact.held .m2 { top: 152px; }
+.p.compact.held .m3 { top: 208px; }
+.p.compact.held .member .orders .order { top: 4px; }
+.p.compact.held .member .coin { left: 36px; }
+/* the fourth row of order slots reaches down to the capacitor, which steps aside */
+.p.compact.held .capacitor { left: max(var(--cap-left), calc(var(--l) + 228px - 50vw)); }
+
+.p .turn { display: none; position: fixed; inset: 0; align-items: center; justify-content: center; background: var(--ink); font-size: 22px; pointer-events: auto; z-index: 5; }
+@media (orientation: portrait) {
+  .p .turn { display: flex; }
+}
+
+/* drawing: the loupe above the finger and the ring of a press */
+.p .loupe { position: absolute; left: 0; top: 0; width: 96px; height: 96px; overflow: hidden; border: 2px solid var(--bronze); border-radius: 50%; background: rgb(27 21 38 / 0.86); }
+.p .loupe svg { position: absolute; inset: -2px; width: 96px; height: 96px; }
+.p .loupe polyline { fill: none; stroke: #F2C76A; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.p .loupe span { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font-size: 12px; font-variant-caps: small-caps; letter-spacing: 0.08em; }
+.p .press { position: absolute; left: 0; top: 0; width: 64px; height: 64px; }
+.p .press svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.p .press circle { fill: none; stroke: #F2C76A; stroke-width: 4; }
