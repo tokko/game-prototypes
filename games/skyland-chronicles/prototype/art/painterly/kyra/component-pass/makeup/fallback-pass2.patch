@@ -1,0 +1,55 @@
+--- a/makeup.py
++++ b/makeup.py
+@@ -84,7 +84,7 @@
+ 
+     # Re-seat the lip loops round the revised central seam. Keep the outer
+     # mouth line a small, asymmetric smile with a crisp Cupid's bow.
+-    for seed, halfwidth, blend in [(537, .57, .92), (520, .15, .95), (474, .39, .93),
++    for seed, halfwidth, blend in [(537, 1.2, .79), (520, .44, .9), (474, .84, .83),
+                                    (468, 2.8, .64), (509, 3.6, .54), (467, 5.0, .28)]:
+         loop = quad_ring(seed, max(neighbors[seed], key=lambda j: P[j, 0]), 38)
+         xi = q[loop, 0]
+@@ -92,9 +92,6 @@
+         relative = np.interp(u, [0, 6, 10, 11, 12, 16, 19], [1, .9, .3, 0, -.3, -.9, -1])
+         midline = 1529.30 + 1.55*(abs(xi)/21)**2 + .75*(xi/21) + .62*gauss(abs(xi)-8, 4)
+         q[loop, 2] += blend*(midline + halfwidth*relative - q[loop, 2])
+-        q[loop, 1] += {537:1.75,520:2.3,474:1.28,468:.45}.get(seed,0)*ramp(abs(xi),22,9)
+-    smile = gauss(abs(q[:,0])-21,10)*gauss(q[:,2]-1530,12)*ramp(y,75,97)
+-    q[:,2] += (2.65+.65*np.sign(x))*smile
+     return q
+ 
+ 
+--- a/paint.py
++++ b/paint.py
+@@ -78,18 +78,14 @@
+ front_weight = ramp(abs(u-355),safe+5,safe-30)*ramp(Y,57,92)*ramp(Z,1493,1509)*ramp(Z,1653,1625)
+ orbital = ramp(abs(A-29),23,15)*ramp(abs(Z-1586),13,7.5)
+ brows = ramp(abs(A-30),28,22)*ramp(abs(Z-1602),13,7)
+-f = mix(f, np.array([209.,137.,116.]),.84*orbital)
++f = mix(f, np.array([191.,115.,99.]),.70*orbital)
+ f = mix(f, np.array([216.,144.,126.]),.96*brows)
+-f = mix(f, np.array([174.,104.,91.]),.30*bell(A-33,19)*bell(Z-1593,8))
+-f = mix(f, np.array([228.,161.,135.]),.63*bell(A-14,10)*bell(Z-1586,11))
++f = mix(f, np.array([174.,104.,91.]),.35*bell(A-33,19)*bell(Z-1593,8))
+ f = mix(f, np.array([200.,121.,103.]),.33*bell(A,16)*bell(Z-1553,11))
+ # Keep the lip hue, recalibrating the crease to the fitted lip loops.
+ line = 1529.30 + 1.55*(A/21)**2 + .75*(X/21) + .62*bell(A-8,4)
+-lift = (2.65+.65*np.sign(X))*bell(A-21,10)*bell(Z-1530,12)
+-line += lift
+-f = mix(f, sample(front,u,v+2.55*lift),.88*ramp(A,9,19)*bell(Z-1530,10))
+-f = mix(f, np.array([192.,93.,86.]),.70*bell(Z-line,3)*ramp(A,22,18))
+-f = mix(f, np.array([143.,56.,63.]),.45*bell(Z-line,.56)*ramp(A,23,19))
++f = mix(f, np.array([174.,76.,70.]),.44*bell(Z-line,3)*ramp(A,22,18))
++f = mix(f, np.array([101.,38.,41.]),.72*bell(Z-line,.82)*ramp(A,23,19))
+ f = mix(f, np.array([168.,71.,66.]),.39*bell(Z-line-3.1,2.1)*ramp(A,23,16))
+ f = mix(f, np.array([213.,114.,106.]),.41*bell(Z-line+4,2.2)*ramp(A,21,15))
+ f = mix(f, base, .94*ramp(A,26,32)*ramp(Z,1512,1488))
+@@ -141,7 +137,7 @@
+ iris = mix(iris,detail,.36*ramp(radius,1,.77))
+ iris = mix(iris,np.array([51.,25.,60.]),ramp(radius+.008*fibres,.79,1))
+ iris = mix(iris,np.array([30.,15.,33.]),ramp(radius,.50,.40))
+-white = mix(np.array([219.,202.,194.]),np.array([164.,103.,96.]),.79*ramp(abs(xx),8,16))
++white = mix(np.array([231.,215.,207.]),np.array([164.,103.,96.]),.79*ramp(abs(xx),8,16))
+ iris = mix(iris,white,ramp(radius,.969,1.022))
+ iris *= (1-.24*ramp(yy,1,6.1))[:,:,None]
+ iris = mix(iris,np.array([254.,247.,245.]),.90*ramp(np.hypot(xx+1.4,yy-2.0),.94,.56))

@@ -1,0 +1,7 @@
+# Kyra Zorantis · Three.js component pass
+
+- Use the accepted continuous `finished/fit/source/kyra-base.blend` and its 66-joint `KyraRig`. Retain the A-rest, Idle, Walk and Raise clips and the 1,696.23 cm³ bust fit. Build face color and expression on `KyraFit` with its existing head, neck and torso topology.
+- Use `head-fit.png`, `hair.png`, `outfit.png`, `garments.png` and `bust.png` in the parent directory. Match the confident expression, swept plum plait and fitted indigo and magenta traveling outfit with warm goldwork. Use original authored geometry and paint, with no projected portrait or legacy outfit geometry.
+- The target consumer is the vendored Three.js WebGL prototype. Judge the full third-person silhouette and a three-quarter portrait, including in the Satellite Promenade scene. The studio proof checks Idle, Walk and Raise under daylight and Undercity lighting.
+- Aim for 45,000 visible triangles on the assembled character. Budget about 7,000 for hair, 16,000 for clothes and 2,000 for face extras. Hide fully covered body faces where fit evidence supports it. Keep donor masters editable and packed. Export one GLB with one skeleton.
+- Each artist owns one component directory. Review each component independently in the shared proof before judging the assembly. The coordinator owns composition, the exported candidate and the in-game proof. Human approval is the acceptance gate.

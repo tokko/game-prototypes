@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Skyland Chronicles · The First Expedition</title>
+<link rel="stylesheet" href="./city.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="Explore the Skylands as Kyra Zorantis"></canvas>
+<div id="hud" hidden>
+  <div id="location"><span class="star">✦</span><div><small id="district"></small><strong id="landmark"></strong></div></div>
+  <div id="nav"><button data-menu="atlas"><kbd>M</kbd> Atlas</button><button data-menu="guide"><kbd>?</kbd> Controls</button></div>
+  <div id="vitals"><div id="portrait">K</div><div><small>Kyra Zorantis</small><div class="bar"><i id="hp"></i></div><div class="bar"><i id="mana"></i></div></div></div>
+  <div id="skills"><span><kbd>F</kbd> Sword</span><span><kbd>R</kbd> Shoot</span><span><kbd>Q</kbd> Cast</span><span><kbd>G</kbd> Ward</span></div>
+  <div id="focus" hidden><small id="foe"></small><div class="bar"><i id="enemy"></i></div></div>
+  <div id="aim" hidden>✧</div>
+  <div id="hint" hidden></div>
+  <div id="message" hidden><small id="speaker"></small><div id="line"></div></div>
+  <div id="damage"></div>
+  <div id="touch" hidden>
+    <div id="touch-move" class="touch-stick" role="group" aria-label="Movement joystick"><span aria-hidden="true"></span></div>
+    <div id="touch-look" class="touch-stick" role="group" aria-label="Camera joystick"><span aria-hidden="true"></span></div>
+    <div id="touch-actions" aria-label="Actions">
+      <button data-key="KeyE" hidden>Use</button>
+      <button data-key="Space">Jump</button>
+      <button data-key="KeyG">Ward</button>
+      <button data-key="KeyF">Sword</button>
+      <button data-key="KeyR">Shoot</button>
+      <button data-key="KeyQ">Cast</button>
+      <button id="touch-run" aria-pressed="false">Run</button>
+    </div>
+  </div>
+</div>
+<div id="loading"><span class="star">✦</span><small>The first expedition</small><h1>The Skyland Chronicles</h1><p id="status">Growing the city in crystal…</p><button id="retry" hidden>Try again</button></div>
+<dialog id="panel" aria-labelledby="heading"><header><div><small id="subheading"></small><h1 id="heading"></h1></div><button id="close" aria-label="Close">×</button></header><div id="content"></div></dialog>
+<script type="module" src="./main.js"></script>
+</body></html>

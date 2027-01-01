@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Skyland Chronicles · Gameplay reviews</title>
+<style>
+:root { color-scheme:dark; --paper:#f7effc; --gold:#ffd08c; --soft:#bbb5d0; --edge:#433a59; --cyan:#8edcd8 }
+* { box-sizing:border-box }
+body { margin:0; color:var(--paper); background:linear-gradient(155deg,#21142f 0,#100f20 36%,#101021 100%); font:16px/1.5 "Segoe UI",sans-serif }
+main { width:min(94%,1500px); margin:auto; padding:36px 0 24px }
+small { color:var(--gold); font-weight:600; letter-spacing:.16em; font-size:12px; text-transform:uppercase }
+h1,h2 { font-family:Georgia,serif; font-weight:normal; margin:0 }
+h1 { font-size:clamp(34px,4vw,60px); line-height:1.15; letter-spacing:-.03em; margin-top:4px }
+h2 { font-size:clamp(23px,2.4vw,34px) }
+header,.toolbar,.heading,.links { display:flex; align-items:center; flex-wrap:wrap; gap:12px }
+header,.heading { justify-content:space-between }
+header { margin-bottom:22px }
+a { color:var(--gold); text-underline-offset:3px }
+a:hover { color:white }
+:focus-visible { outline:3px solid #6be2fa; outline-offset:3px }
+.links a,select { border:1px solid var(--edge); border-radius:22px; background:#100e1e; padding:8px 14px; font:600 14px "Segoe UI",sans-serif }
+.links a { text-decoration:none }
+.toolbar { padding:14px 0; border-top:1px solid var(--edge); border-bottom:1px solid var(--edge); color:var(--soft) }
+select { color:var(--paper); cursor:pointer }
+article { margin:30px 0 38px; scroll-margin-top:12px }
+.heading { margin-bottom:12px }
+.number { color:var(--gold); font:600 15px "Segoe UI",sans-serif; letter-spacing:.09em; margin-right:12px }
+.score { color:var(--gold); border:1px solid var(--edge); border-radius:22px; padding:5px 12px; font-size:14px }
+.change { color:var(--soft); font-size:14px; margin-right:12px }
+.change.up { color:var(--cyan) }
+.change.down { color:#ffb6ad }
+.portraits { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin:14px 0 24px }
+.portraits a { display:block; font-size:14px; color:var(--soft); text-decoration:none }
+.portraits img { margin-bottom:5px }
+.portraits a:hover img { outline:2px solid var(--gold); outline-offset:2px }
+.pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px }
+figure { margin:0; min-width:0 }
+figure a { display:block; cursor:zoom-in }
+img { width:100%; height:auto; aspect-ratio:16/9; object-fit:contain; display:block; border-radius:6px; background:#201b32; box-shadow:0 6px 16px #08041555 }
+figure a:hover img { outline:2px solid var(--gold); outline-offset:2px }
+figcaption { color:var(--soft); font-size:14px; padding-top:7px }
+figcaption strong { color:var(--paper); font-weight:600 }
+.map { font-size:14px; color:var(--cyan) }
+footer { border-top:1px solid var(--edge); padding-top:16px; color:var(--soft); font-size:14px }
+@media(max-width:800px) { main { padding-top:24px } .pair,.portraits { grid-template-columns:1fr } }
+#character { margin:28px 0 46px;scroll-margin-top:16px }
+.intro,.stats span { color:var(--soft) }
+.stats,.proofs { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:18px 0 }
+.stats strong { display:block;font:26px Georgia,serif;margin:4px 0 }
+.stats span { font-size:14px }
+.proofs { grid-template-columns:repeat(12,minmax(0,1fr)) }
+.proofs figure { grid-column:span 3 }
+.proofs figure:nth-child(-n+3) { grid-column:span 4 }
+.proofs img { aspect-ratio:3/5 }
+.proofs figure:nth-child(-n+3) img { aspect-ratio:1/1 }
+#archive { margin-bottom:16px }
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.proofs figure,.proofs figure:nth-child(-n+3){grid-column:span 6}.proofs figure:first-child{grid-column:span 12}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><small>✦ &nbsp; The First Expedition &nbsp; / &nbsp; Visual review</small><h1>Character and gameplay comparisons</h1></div>
+<nav class="links" aria-label="Gallery navigation"><a href="../index.html">Game art</a><a href="../../index.html#skyway">Launch game</a></nav>
+</header>
+<section id="character" aria-label="Kyra character reviews">
+<div class="heading"><h2>Kyra Zorantis</h2><a href="#archive">Full scene archive ↓</a></div>
+<p class="intro">The character review scores Kyra alone. Each category needs 9 out of 10. The approved turnaround guides the likeness and costume, with the author’s updated sweetheart neckline.</p>
+<div class="toolbar"><label for="version">Character review</label><select id="version"></select><a id="notes" href="kyra-0.md">Read ranked repairs</a><a href="kyra-0.md">Original assessment</a><a id="character-source" href="../characters/kyra.blend">Blender source ↓</a><a href="../turnarounds/01-kyra.png" target="_blank" rel="noopener">Approved turnaround ↗</a></div>
+<div class="stats" id="stats"></div>
+<div class="pair" id="before-after"></div>
+<h2 style="margin-top:24px">Isolated Blender poses</h2><div id="proofs" class="proofs"></div>
+<h2>In the game</h2><div id="gameplay" class="portraits"></div>
+<nav class="links" id="motion" aria-label="Gameplay animation clips"></nav>
+</section>
+<h2 id="archive">Full scene archive</h2>
+<div class="toolbar">
+<label for="round">Review round</label>
+<select id="round"></select>
+<label for="reference">Compare with</label>
+<select id="reference"><option value="target">Approved target</option><option value="last">Previous round</option><option value="original">Round 4 · Before Blender</option><option value="rig">Round 7 · Before new rig</option></select>
+<a id="report" href="round-0.md">Read ranked repairs</a>
+<span id="average"></span>
+</div>
+<p style="color:var(--soft)">The right image shows your chosen reference. Score changes are measured against the preceding round. Select an image to open it full size.</p>
+<p id="verdict"><strong>Round 10 closed the previous full scene review.</strong> The three rounds with Kyra’s earlier rig averaged 7.49, 7.54 and 7.61. No scene reached 9 or gained a full point in any of the three revisions. Choose round 7 under “Compare with” to see the earlier rig.</p>
+<section id="kyra" aria-label="Round 10 costume views">
+<small>Kyra Zorantis &nbsp; / &nbsp; Round 10</small>
+<p>Three extra gameplay views show how the bodice fits during a stride and with a raised arm. These angles sit outside the ten scored comparisons.</p>
+<div class="portraits">
+<a href="round-10/kyra-front.jpg" target="_blank" rel="noopener"><img src="round-10/kyra-front.jpg" alt="Kyra walking across the square, front view">Front · The Pioneer ↗</a>
+<a href="round-10/kyra-profile.jpg" target="_blank" rel="noopener"><img src="round-10/kyra-profile.jpg" alt="Kyra in profile, framed by the arcade">Profile · The Pioneer ↗</a>
+<a href="round-10/kyra-action.jpg" target="_blank" rel="noopener"><img src="round-10/kyra-action.jpg" alt="Kyra lifting her sword in the cave duel">Raised arm · Crossing of the Caves ↗</a>
+</div>
+</section>
+<div id="comparisons"></div>
+<footer>Ten scenes · Scores out of 10 · Images open at full size in a new tab.</footer>
+</main>
+<script>
+const kyraScores = [[5.5,6.5,7,6],[7,7.5,7,6],[7.5,7.5,8,7],[8,8.4,8.2,7.6],[8,8,8,7.5],[8.3,8.4,8.5,7.6],[8.3,8.5,8.4,8.0],[8.3,8.5,8.4,7.8]];
+const version = document.getElementById('version');
+for (let i=1;i<kyraScores.length;i++) version.add(new Option('Kyra '+i+(i<5?' · MPFB':' · Sculpted master'),i));
+function showCharacter(){
+  const n=Number(version.value);
+  const base='kyra-'+n+'/';
+  const source=document.getElementById('character-source');
+  source.href=n>=4?base+'source/kyra.blend':'../characters/kyra.blend';
+  source.textContent=n>=4?'Blender source ↓':'Current Blender source ↓';
+  const clips=n>=5?[['walk-run','Walk, sprint and jump'],['duel','Sword, cast and ward'],['aim','Aim and shoot']]:[];
+  if(n>=7)clips.push(['ride','Ride the Skyway'],['cafe','Café stakeout']);
+  document.getElementById('motion').innerHTML=clips
+    .map(([id,label])=>'<a href="'+base+id+'.mp4">'+label+'</a>').join('');
+  document.getElementById('notes').href='kyra-'+n+'.md';
+  document.getElementById('stats').innerHTML=['Anatomy','Likeness','Costume','Deformation'].map((label,i)=>{
+    const score=kyraScores[n][i];
+    return '<div><small>'+label+'</small><strong>'+score.toFixed(1)+' / 10</strong><span>Previously '+kyraScores[n-1][i].toFixed(1)+'</span></div>';
+  }).join('');
+  document.getElementById('before-after').innerHTML=imageFigure('round-10/kyra-action.jpg','Original · Round 10','Cave duel')+imageFigure(base+'action.jpg','Kyra '+n+' · Gameplay','Cave duel');
+  document.getElementById('proofs').innerHTML=['portrait','quarter','side','silhouette','reverse','cast','run'].map((id,i)=>imageFigure(base+id+'.png',['Front','Three-quarter','Profile','Standing','Rear','Casting','Running'][i],'Blender proof')).join('');
+  document.getElementById('gameplay').innerHTML=['front','profile','01','05','06','07','08','09','10'].map((id,i)=>imageFigure(base+id+'.jpg',['Front','Profile','Skyway','Cave duel','Ward','Café','Barrier','The Edge','The Pioneer'][i],'Gameplay')).join('');
+}
+version.value=kyraScores.length-1;
+version.addEventListener('change',showCharacter);
+showCharacter();
+// Add a new entry here when a review round is ready. Capture paths and report links follow the round number.
+const rounds = [
+  { number: 0, scores: [4,4,5.5,4.5,2.5,4,3,4.5,5,5.5] },
+  { number: 1, scores: [5,6,6.5,5.5,4,5.5,3.5,5.5,5.5,6.5] },
+  { number: 2, scores: [5.2,7.5,7.8,6.4,5.5,6.9,6.5,7.0,7.1,7.4] },
+  { number: 3, scores: [6.5,7.5,8,6,6.5,7.5,6,6.5,7.5,7.5] },
+  { number: 4, scores: [7.2,7.8,8.2,7.1,7.0,8.1,6.9,7.5,7.6,7.8] },
+  { number: 5, scores: [7.3,8,7.8,7.7,7.2,8.1,7.4,7.8,7.4,8.2] },
+  { number: 6, scores: [7.5,7.6,8.2,7,7.6,8.4,7.4,7.8,7.5,8] },
+  { number: 7, scores: [7.3,7.1,8.3,8,6.8,8.6,7.6,8.2,7.2,8.1] },
+  { number: 8, scores: [7.4,7.6,7.8,8,6.5,7.6,7.2,8.1,7,7.7] },
+  { number: 9, scores: [7.6,7.4,8,8.2,6.4,8.2,7.1,8.3,6.9,7.3] },
+  { number: 10, scores: [7.6,7.1,8,8.1,6.8,8.2,7.6,8.1,6.9,7.7] }
+];
+const scenes = [
+  ['Skyway Breakout','skyway','01-skyway-breakout.png'],
+  ['Satellite Overlook','overlook','02-satellite-overlook.png'],
+  ['Chute Interchange','chutes','03-chute-interchange.png'],
+  ['Fungus Thoroughfare','tavern','04-fungus-thoroughfare.png'],
+  ['Crossing of the Caves','crossing','05-crossing-of-the-caves.png'],
+  ['Stardust Mansion','mansion','06-stardust-mansion.png'],
+  ['The Stakeout','cafe','07-the-stakeout.png'],
+  ['Rain on the Barrier','barrier','08-rain-on-the-barrier.png'],
+  ['The Edge Square','dragon','09-the-edge-square.png'],
+  ['The Pioneer','pioneer','10-the-pioneer.png']
+];
+const selector = document.getElementById('round');
+const comparisons = document.getElementById('comparisons');
+const reference = document.getElementById('reference');
+const pad = n => String(n).padStart(2,'0');
+rounds.forEach(round => {
+  const option = document.createElement('option');
+  option.value = round.number;
+  option.textContent = 'Round ' + round.number + (round.number >= 8 ? ' · New rig' : round.number >= 5 ? ' · Blender cast' : '');
+  selector.append(option);
+});
+function render() {
+  const round = rounds.find(item => item.number === Number(selector.value));
+  document.getElementById('report').href = 'round-' + round.number + '.md';
+  const average = round.scores.reduce((a,b) => a+b,0) / round.scores.length;
+  document.getElementById('average').textContent = 'Average ' + average.toFixed(2) + ' / 10 · ' + round.scores.filter(n=>n>=9).length + ' of 10 passed';
+  const last = rounds[round.number - 1];
+  reference.options[1].disabled = !last;
+  reference.options[2].disabled = round.number <= 4;
+  reference.options[3].disabled = round.number <= 7;
+  if (reference.selectedOptions[0].disabled) reference.value = 'target';
+  const base = reference.value === 'rig' ? rounds[7] : reference.value === 'original' ? rounds[4] : reference.value === 'last' ? last : null;
+  document.getElementById('verdict').hidden = round.number !== 10;
+  document.getElementById('kyra').hidden = round.number !== 10;
+  comparisons.replaceChildren();
+  scenes.forEach(([title,anchor,target],index) => {
+    const number = pad(index + 1);
+    const article = document.createElement('article');
+    const gain = last ? Math.round((round.scores[index]-last.scores[index])*10)/10 : 0;
+    const change = last ? '<span class="change '+(gain>0?'up':gain<0?'down':'')+'">'+
+      (gain===0?'Unchanged':(gain>0?'+':'')+gain.toFixed(1))+' from round '+last.number+'</span>' : '';
+    article.id = 'scene-' + number;
+    article.innerHTML =
+      '<div class="heading"><h2><span class="number">' + number + '</span>' + title + '</h2>' +
+      '<div>' + change + '<span class="score">' + round.scores[index] + ' / 10</span></div></div>' +
+      '<div class="pair">' +
+      imageFigure('round-' + round.number + '/' + number + '.jpg','Round ' + round.number + ' gameplay',title) +
+      (base ? imageFigure('round-' + base.number + '/' + number + '.jpg','Round ' + base.number + ' · ' + base.scores[index] + '/10',title) :
+              imageFigure('../targets/' + target,'Approved target',title)) +
+      '</div><p><a class="map" href="../../index.html#' + anchor + '" target="_blank" rel="noopener">Open game location ↗</a></p>';
+    comparisons.append(article);
+  });
+}
+function imageFigure(path,label,title) {
+  return '<figure><a href="' + path + '" target="_blank" rel="noopener"><img src="' + path +
+    '" alt="' + title + ' · ' + label + '" loading="lazy"></a><figcaption><strong>' +
+    label + '</strong> · Open original ↗</figcaption></figure>';
+}
+selector.value = rounds[rounds.length - 1].number;
+selector.addEventListener('change',render);
+reference.addEventListener('change',render);
+render();
+</script>
+</body>
+</html>
+

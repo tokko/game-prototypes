@@ -1,0 +1,32 @@
+# Kyra Zorantis | Independent visual review
+
+**Verdict: hold.** All four categories need 9/10 independently. Kyra is recognizable at gameplay distance. The largest differences are her proportions below the bust, facial planes, and how her hands and equipment meet the world.
+
+| Category | Score | Judgment |
+| --- | ---: | --- |
+| Anatomy and facial structure | 8.3/10 | A coherent adult figure, with convincing eyes, ears and a clear nose in profile. The cheek hollow, projecting chin and heavy lip seam dominate close views. The small head relative to the shoulders and short-looking lower legs give her a heavier stance than the sheet. |
+| Likeness to approved design | 8.5/10 | The side sweep, two loose locks, purple braid, brow angle and color grouping identify her immediately. The face is more severe and the crown and plait have different proportions, especially from behind. |
+| Costume and silhouette | 8.4/10 | Strong shoulder trim, diamond, fitted sweetheart bodice, bracers, belt and split tails. The long lower bodice, low belt, abbreviated boots and broad, rounded coat panels change the outline. Some joins and the stakeout disguise lose finish in close view. |
+| Deformation during animation | 8.0/10 | The legs retain volume through knee lift, and the braid follows turns. Repeated wrist hooks, the sword-hand transition, a waist gap during twist and stiff panel motion are visible in sequence. |
+
+The generous bust and open low-cut sweetheart corset are intentional. Keep both. I assigned no score to scenery, lighting spectacle, other characters or effects.
+
+## Evidence and limits
+
+I compared the four-view turnarounds/01-kyra.png with targets 01, 05, 06, 07, 09 and 10. I inspected all ten WebGL stills in final-canvas and seven isolated renders in final-proofs. I reviewed the 52 walk/run/jump, 69 duel and 64 aim frames in numbered order on contact sheets, then checked selected poses at their original resolution. Frame citations below refer to final-motion-frames. These images support comparisons between poses. They do not establish playback timing or the underlying rig implementation. The cast and run proofs are single poses. The numbered sequences primarily show Kyra from the side or back, so they give limited evidence about the face and the front neckline in motion.
+
+## Repairs in priority order
+
+1. **Recover the long-legged silhouette while preserving the approved chest.** Compare silhouette.png and reverse.png with the turnaround at equal crown-to-sole height. The candidate's belt center is roughly 44% down the figure versus 39–40% on the sheet. The boot tops sit at about 80% versus 77%. The hair spans about two fifths of the shoulder armor width versus just over half on the sheet. Raise the waist break and belt together, bring the boot tops up toward the knee, and reduce the lateral reach of the shoulder caps or give the crown more width. Check the waist-to-hip flare in front and rear views. This restores the sheet's balance without narrowing the bust or raising the neckline.
+
+2. **Resolve the cheek, jaw and mouth as a single face.** Portrait.png, quarter.png and side.png show a dark diagonal hollow below the cheek, a pronounced step into a projecting chin and a broad dark line across the lips. In front.jpg the mouth still reads slightly open. The sheet has a gentler cheek-to-chin taper and a smaller, composed mouth. Fill the hollow slightly, ease the shelf under the lower lip, taper the chin and soften the lip separation. Preserve the strong brow and iris placement. Judge the result at both portrait and front.jpg scale.
+
+3. **Make the wrist and grip follow the action.** In walk-run/022, 025 and 031–033 the rear hand bends back into a hook and the forward fingers hang down. At the jump apex in 040–043 both hands repeat the same droop. In duel/048 the sword is already present while the fingers are visibly spread beside the grip. They close by 049. Give the relaxed and airborne hands distinct finger curls and a more neutral wrist, then close the sword hand around the handle before the blade becomes visible. Retain the deliberately open casting hand. The current transitions undermine the impression that she controls the weapon.
+
+4. **Seat the belt and finish the back seams through twists.** The top of the belt stands away from the torso on screen left in duel/023–026 and on screen right in action.jpg. See also the two thin gold lines ending abruptly on the back in reverse.png, 01.jpg and 09.jpg, visible again as the arm rises in aim/023–025. Fit the belt edge to the local waist throughout the twist, allow the buckle to stay rigid, and terminate the piping cleanly at a yoke seam or omit it on the back. The rear camera repeatedly exposes these joins.
+
+5. **Shape the coat tails as two tapered pieces of cloth.** In walk-run/021–027 and 031–033 a broad, nearly rectangular side panel rotates up and down over much of the trailing leg. Action.jpg shows a blunt, curled end beside the hip. The rear split reads well in 10.jpg, while targets 05, 06 and 10 show more separation and changing curvature toward pointed ends. Keep the roots at the belt, narrow the outer corners, and delay the lower third independently of the middle of each panel. Check clearance over the raised thigh and watch the hems settle after landing.
+
+6. **Restore the characteristic hair masses.** Compare side.png, reverse.png, 01.jpg and 09.jpg with the turnaround and targets 01 and 09. The plait reads as narrow twisted strands with a small tied tip, and the crown has a stepped ridge where the front sweep meets the hairline in portrait.png. Build a continuous diagonal sweep, broaden the first two overlapping braid lobes, simplify the small crossings and enlarge the pointed end. Keep the lateral follow-through visible in duel/024–030. The braid is a major recognition cue from the gameplay camera.
+
+7. **Correct contact and occlusion in the close staged poses.** In 01.jpg the railing cuts off nearly the entire resting hand at the cuff. Target 01 has a distinct palm and fingertips on top. In 07.jpg the supporting hand merges with the chin and neck, while a large bare-looking triangular temple is exposed under the cap. Target 07 separates the bent forearm and glove from the jaw and frames the cheek with hair. Place the palm on the rail surface, move the supporting knuckles forward under the chin, and extend the temple hair under the cap. These are capture-specific observations, not evidence of a fault throughout the motion clips.

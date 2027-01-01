@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "parts": {
+    "shelf-fungus": {
+      "model": "trellis2",
+      "reference": "fungus-reference.png",
+      "faces": 4200,
+      "placement": {"max_dim": 2.4, "center_xyz": [0, 0, 0], "ground_z": 0}
+    }
+  }
+}

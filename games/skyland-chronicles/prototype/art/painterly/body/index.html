@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kyra Zorantis | Base body review</title>
+<style>
+:root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;background:#191720;color:#f5ebe5}
+*{box-sizing:border-box}
+body{margin:0}
+main{width:min(1120px,100%);margin:auto;padding:clamp(16px,4vw,36px)}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:12px}
+h1{font:400 clamp(1.75rem,4vw,2.7rem)/1.1 Georgia,serif;margin:0 0 .45em}
+a{color:#efc093;text-underline-offset:.2em}
+.stage{position:relative;overflow:hidden;border:1px solid #536173;border-radius:10px;background:#313d4b}
+canvas{display:block;width:100%;height:clamp(375px,65vh,690px);touch-action:pan-y}
+#status{position:absolute;inset:auto 1em 0;pointer-events:none;color:#f5ebe5;background:#191720e8;padding:.35rem .65rem;border-radius:4px;width:fit-content}
+.controls{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 18px;margin-block:14px}
+.group{display:flex;gap:5px;flex-wrap:wrap}
+button,select{font:inherit;color:inherit;background:#262531;border:1px solid #575263;border-radius:6px;padding:.35em .66em;cursor:pointer}
+button[aria-pressed=true]{color:#241920;background:#e8bc9c;border-color:#e8bc9c}
+button:disabled,select:disabled{opacity:.55;cursor:default}
+label{color:#dad2db}button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #ecc59d;outline-offset:3px}
+#progress{width:100%;accent-color:#e8bc9c}
+p{max-width:70ch;color:#dbced5}
+</style>
+<script type="importmap">{"imports":{"three":"../../../vendor/three/build/three.module.js","three/addons/":"../../../vendor/three/examples/jsm/"}}</script>
+</head>
+<body>
+<main>
+<header><h1 id="title">Kyra Zorantis · Base body</h1><a href="../index.html#kyra">Kyra’s references</a></header>
+<div class="stage">
+  <canvas id="view" aria-label="Interactive WebGL view of Kyra’s skinned base body"></canvas>
+  <p id="status" role="status">Loading the skinned body…</p>
+</div>
+<div class="controls">
+  <div class="group" role="group" aria-label="Animation">
+    <button type="button" data-clip="Idle" disabled>Idle</button>
+    <button type="button" data-clip="Walk" disabled>Walking</button>
+    <button type="button" data-clip="Raise" disabled>Raised arm</button>
+    <button type="button" id="pause" disabled>Pause</button>
+  </div>
+  <label>View
+    <select id="angle" disabled>
+      <option value="0.62">Three-quarter</option>
+      <option value="0">Front</option>
+      <option value="1.5708">Side</option>
+      <option value="3.14159">Rear</option>
+    </select>
+  </label>
+  <label>Distance
+    <select id="distance" disabled>
+      <option value="3.2">Gameplay</option>
+      <option value="2.35">Close</option>
+      <option value=".83" data-focus="1.56">Portrait</option>
+      <option value="1.15" data-focus="1.23">Corset fit</option>
+      <option value=".94" data-focus=".27">Boot fit</option>
+    </select>
+  </label>
+  <label>Light
+    <select id="light" disabled>
+      <option value="day">Daylight</option>
+      <option value="cave">Undercity</option>
+    </select>
+  </label>
+</div>
+<input type="range" id="progress" min="0" max="1" value="0" step=".001" aria-label="Animation position" disabled>
+<p>Drag to orbit. Choose a pose to replay it, or use the slider to inspect a frame.</p>
+<nav id="base-evidence" aria-label="Base body review evidence"><a href="proof/poses.jpg">Pose captures</a> · <a href="proof/walk.mp4">Walking clip</a> · <a href="proof/review.md">Independent review</a></nav>
+</main>
+<script type="module" src="./viewer.js"></script>
+</body>
+</html>

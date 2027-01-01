@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Skyland Chronicles · Game art</title>
+<style>
+:root { color-scheme:dark; --paper:#f7effc; --gold:#ffd08c; --soft:#bbb5d0; --edge:#433a59 }
+* { box-sizing:border-box }
+body { margin:0; color:var(--paper); background:linear-gradient(155deg,#21142f 0,#100f20 36%,#101021 100%); font:16px/1.5 "Segoe UI",sans-serif }
+main { width:min(94%,1320px); margin:auto; padding:36px 0 24px }
+header,nav,.panel,.controls { display:flex; align-items:center; gap:12px; flex-wrap:wrap }
+header { justify-content:space-between; margin-bottom:26px }
+small { color:var(--gold); font-weight:600; letter-spacing:.18em; font-size:12px; text-transform:uppercase }
+h1,h2 { font-family:Georgia,serif; font-weight:normal; margin:0 }
+h1 { font-size:clamp(34px,4vw,60px); line-height:1.15; letter-spacing:-.03em; margin-top:4px }
+nav { gap:3px; border:1px solid var(--edge); background:#100e1e; padding:4px; border-radius:28px }
+button,a { color:inherit; font:inherit; border:none; background:none; cursor:pointer; padding:0 }
+nav button,.controls button,.close { border-radius:22px; padding:9px 16px; font-size:14px; font-weight:600; color:var(--soft) }
+button[aria-pressed=true] { color:#180e24; background:var(--gold) }
+button:hover:not([aria-pressed=true]),.controls button:hover { color:white; background:#322844 }
+:focus-visible { outline:3px solid #6be2fa; outline-offset:3px }
+section { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px 24px }
+figure { margin:0 }
+figure a { display:block; cursor:zoom-in; text-decoration:none }
+img { width:100%; display:block; border-radius:6px; background:#201b32 }
+figure img { aspect-ratio:1672/941; object-fit:contain; box-shadow:0 6px 16px #08041555 }
+figure a:hover img { outline:2px solid var(--gold); outline-offset:2px }
+figcaption { display:flex; gap:14px; align-items:center; height:54px; font:22px Georgia,serif }
+b { font:600 14px "Segoe UI",sans-serif; letter-spacing:.08em; color:var(--gold); font-variant-numeric:tabular-nums }
+footer { margin-top:10px; padding-top:16px; color:var(--soft); border-top:1px solid var(--edge); font-size:14px }
+footer a { color:var(--gold); text-underline-offset:3px }
+body:has(dialog[open]) { overflow:hidden }
+dialog { background:#100f20; color:inherit; border:1px solid var(--edge); width:min(97vw,1760px); max-width:none; max-height:98dvh; padding:14px; border-radius:12px }
+dialog::backdrop { background:#050412eb }
+.panel { justify-content:space-between; margin:0 0 12px }
+h2 { font-size:clamp(20px,2.1vw,30px) }
+dialog img { object-fit:contain; max-height:calc(98dvh - 185px); background:#0b0917 }
+.controls { gap:6px; justify-content:space-between; margin-top:12px }
+.controls button,.close { border:1px solid var(--edge); color:var(--paper) }
+.controls p { color:var(--soft); font-size:14px; margin:0; flex:1; text-align:center; max-width:76ch }
+@media(max-width:800px) {
+ main { padding-top:24px }
+ section { grid-template-columns:1fr; gap:12px }
+ figcaption { font-size:20px }
+ dialog img { max-height:65dvh }
+ .controls p { flex-basis:100%; order:3 }
+ nav button,.controls button,.close { padding:8px 12px }
+}
+@media(max-height:500px) { dialog { padding:6px } dialog img { max-height:calc(98dvh - 120px) } .controls p { display:none } }
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><small>✦ &nbsp; The First Expedition &nbsp; / &nbsp; 10 scenes</small><h1>The Skyland Chronicles</h1></div>
+<nav aria-label="Gallery art set">
+<button data-set="targets" aria-pressed="true">Game targets</button>
+<button data-set="north-star" aria-pressed="false">North Star</button>
+</nav>
+</header>
+<section aria-label="Scene gallery">
+<figure data-cue="A blue rail sweeps from the observation window under the monolith. The tram, tunnel and satellite should read in one glance.">
+<a href="targets/01-skyway-breakout.png"><img src="targets/01-skyway-breakout.png" alt="Kyra at the window, the suspended track and the tunnel under the city"></a>
+<figcaption><b>01</b>Skyway breakout</figcaption>
+</figure>
+<figure data-cue="Follow the power from the ocean to the underside. The low rim, central skyline and smaller satellites establish the scale.">
+<a href="targets/02-satellite-overlook.png"><img src="targets/02-satellite-overlook.png" alt="The city seen from a satellite across open sky"></a>
+<figcaption><b>02</b>The Great Geyser</figcaption>
+</figure>
+<figure data-cue="Look for a clear approach to both shafts. Left brakes a fall in cyan rings. Right launches upward in amber. The stairs share the landing.">
+<a href="targets/03-chute-interchange.png"><img src="targets/03-chute-interchange.png" alt="A tram platform, twin chutes and the stairs to the next landing"></a>
+<figcaption><b>03</b>Chute interchange</figcaption>
+</figure>
+<figure data-cue="The warm tavern and terraced beds flank an open path. Turquoise lichen separates the layers of the cavern overhead.">
+<a href="targets/04-fungus-thoroughfare.png"><img src="targets/04-fungus-thoroughfare.png" alt="Farmers in a lichen-lit cavern outside the tavern"></a>
+<figcaption><b>04</b>The fungus farms</figcaption>
+</figure>
+<figure data-cue="Read the crossed blades against a dark gap, then Greg and Ghost under the lamp. The bend leads back into shadow.">
+<a href="targets/05-crossing-of-the-caves.png"><img src="targets/05-crossing-of-the-caves.png" alt="Kyra and an attacker at a branching cave junction"></a>
+<figcaption><b>05</b>The second crossing</figcaption>
+</figure>
+<figure data-cue="The shield edge should stand out without hiding the stairs. Both upper routes lead onto the same overlooking gallery.">
+<a href="targets/06-stardust-mansion.png"><img src="targets/06-stardust-mansion.png" alt="Kyra shielding herself at the foot of the split staircase"></a>
+<figcaption><b>06</b>Stardust mansion</figcaption>
+</figure>
+<figure data-cue="The café table frames a clear view of two men and the door across the street. Kyra’s bonnet hides most of her purple hair.">
+<a href="targets/07-the-stakeout.png"><img src="targets/07-the-stakeout.png" alt="Disguised Kyra watching two men at a townhouse"></a>
+<figcaption><b>07</b>The stakeout</figcaption>
+</figure>
+<figure data-cue="The rain stops overhead. Low flat roofs and warm windows frame the blue impacts, leaving the street below dry.">
+<a href="targets/08-rain-on-the-barrier.png"><img src="targets/08-rain-on-the-barrier.png" alt="Residents watch a storm break against the shield overhead"></a>
+<figcaption><b>08</b>Rain on the Barrier</figcaption>
+</figure>
+<figure data-cue="The dragon and its riders dominate the sightline. Rain reaches the ground. Find the arcade, clock and compass again in the next view.">
+<a href="targets/09-the-edge-square.png"><img src="targets/09-the-edge-square.png" alt="Kyra confronts a dragon on the rain-swept plaza"></a>
+<figcaption><b>09</b>The edge square</figcaption>
+</figure>
+<figure data-cue="Keep the square recognisable in daylight. A clear path across the compass leads to the new pier and the ship beyond the crowd.">
+<a href="targets/10-the-pioneer.png"><img src="targets/10-the-pioneer.png" alt="Kyra crosses the repaired square to board the airship"></a>
+<figcaption><b>10</b>The Pioneer</figcaption>
+</figure>
+</section>
+<footer><a href="reviews/">Gameplay comparisons</a> &nbsp; · &nbsp; <a href="turnarounds/">Model turnarounds</a> &nbsp; · &nbsp; Generated visual references · Select a scene to compare both versions. Use ← and → to browse, C to compare, and Esc to close. &nbsp; <a href="targets/prompts.md">Target prompts</a> &nbsp; · &nbsp; <a href="north-star/prompts.md">North Star prompts</a></footer>
+</main>
+<dialog aria-labelledby="heading">
+<div class="panel">
+<h2 id="heading"></h2>
+<nav aria-label="Full-size art set"><button data-set="targets" aria-pressed="true">Game target</button><button data-set="north-star" aria-pressed="false">North Star</button></nav>
+<button class="close" autofocus>Close ×</button>
+</div>
+<a id="full" title="Open original-size PNG" target="_blank" rel="noopener"><img id="photo" alt=""></a>
+<div class="controls"><button id="prev">← Previous</button><p id="cue"></p><button id="next">Next →</button></div>
+</dialog>
+<script>
+const frames = [...document.querySelectorAll('figure')];
+const viewer = document.querySelector('dialog');
+const photo = document.getElementById('photo');
+const fileNames = frames.map(item => item.querySelector('img').getAttribute('src').split('/').pop());
+let selected = 0;
+let version = 'targets';
+function activate(container, name) {
+  container.querySelectorAll('[data-set]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.set === name)));
+}
+function gallery(name) {
+  activate(document.querySelector('main'), name);
+  frames.forEach((frame, i) => {
+    const file = name + '/' + fileNames[i];
+    frame.querySelector('img').src = file;
+    frame.querySelector('a').href = file;
+  });
+}
+function display(index, name) {
+  selected = (index + frames.length) % frames.length;
+  version = name;
+  const frame = frames[selected];
+  activate(viewer, name);
+  const title = frame.querySelector('figcaption');
+  document.getElementById('heading').textContent = title.firstChild.textContent + '   /   ' + title.lastChild.textContent;
+  document.getElementById('cue').textContent = frame.dataset.cue;
+  photo.alt = frame.querySelector('img').alt;
+  photo.src = name + '/' + fileNames[selected];
+  document.getElementById('full').href = photo.src;
+}
+frames.forEach((frame, i) => frame.querySelector('a').addEventListener('click', event => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+  event.preventDefault();
+  display(i, document.querySelector('main [aria-pressed=true]').dataset.set);
+  viewer.showModal();
+}));
+document.querySelectorAll('main [data-set]').forEach(button => button.onclick = () => gallery(button.dataset.set));
+viewer.querySelectorAll('[data-set]').forEach(button => button.onclick = () => display(selected, button.dataset.set));
+viewer.querySelector('.close').onclick = () => viewer.close();
+document.getElementById('prev').onclick = () => display(selected - 1, version);
+document.getElementById('next').onclick = () => display(selected + 1, version);
+viewer.onkeydown = event => {
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.key === 'ArrowLeft') display(selected - 1, version);
+  if (event.key === 'ArrowRight') display(selected + 1, version);
+  if (event.key.toLowerCase() === 'c') display(selected, version === 'targets' ? 'north-star' : 'targets');
+};
+</script>
+</body>
+</html>
