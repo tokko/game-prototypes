@@ -1,3 +1,9 @@
 node_modules/
 dist/
 _site/
+__pycache__/
+.profile-shot/
+.codex-attachments/
+.claude/worktrees/
+# Link to a separate private repository. This repository is public.
+/games/arcanor
