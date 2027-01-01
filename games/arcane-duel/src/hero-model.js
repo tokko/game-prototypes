@@ -370,3 +370,4 @@ export function createHeroModel(THREE, scene, equipment) {
 
   return model;
 }
+

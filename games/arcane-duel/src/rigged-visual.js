@@ -64,3 +64,4 @@ export function addRiggedVisual(THREE, parent, bones, source, limbRoots) {
   parent.add(visual);
   return { visual, limbs };
 }
+

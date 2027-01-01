@@ -345,3 +345,7 @@ export function createSoldierModel(THREE, scene, equipment) {
   });
   return result;
 }
+
+
+
+

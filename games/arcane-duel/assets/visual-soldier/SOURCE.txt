@@ -1,0 +1,8 @@
+Arcane Duel authored soldier, 2026-11-24.
+Original meshes, materials, humanoid skeleton, equipment and modest idle/walk clips authored for this project in Blender 5.2.
+No downloaded model geometry, textures or motions are embedded in soldier.glb.
+Art direction: project reference/05-held-spell-combo.png, 03-recovery-ward.png and 08-surrender-after-injury.png.
+Editable source and executed authoring script:
+L:/Work/ai_projects/game-prototypes-staging/arcane-duel-visual-soldier/soldier.blend
+L:/Work/ai_projects/game-prototypes-staging/arcane-duel-visual-soldier/build.py
+The pre-existing fullplate-knight.glb and its source attribution remain untouched.

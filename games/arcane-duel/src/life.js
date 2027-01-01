@@ -395,3 +395,4 @@ export function finish(world, intents) {
     emit(world, 'outcome', { kind: world.outcome.kind, winnerId: world.outcome.winnerId, message: world.outcome.message });
   }
 }
+

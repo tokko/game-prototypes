@@ -1,0 +1,9 @@
+# Combat effects implementation
+
+Implemented in `src/combat-effects.js` for the visual pass. The module is renderer scoped and exposes `createCombatEffects(THREE, scene)`, returning `update(world, actors, dt)` and `reset()`.
+
+The held spell follows the heroine's left palm socket and uses a dimmed violet core, three short wispy ribbons, and three restrained orbiting sparks. It is hidden while the hero is inactive or has no cast capacity. The force ward is a bowed oval panel with a thin, saturated violet rim, sparse rune points, and restrained impact ripples. Moving projectiles use kind-specific cores and narrow trails at the simulation's actual positions. Parry and block streaks, ward and spell impacts, projectile intersections, hits, and severing receive short localized effects. Parry sparks sample the presenter's `parts.bladeContact` socket when available, falling back to the event point. Pistol fire uses the actor's muzzle socket when present and an event-position fallback otherwise; it produces a brief warm flash and expanding chalky smoke.
+
+The module leaves runtime event and combat state untouched. It consumes the current frame's event IDs once, reads live projectile positions, and resets its own temporary objects for a fresh duel. The agreed presenter adapter uses `actors[id].parts.leftPalm`, `muzzle`, and (for parry contact) `bladeContact`, with event-position fallbacks for missing contact data.
+
+Reviewed the integrated ward and held-spell frames at `L:/Work/ai_projects/game-prototypes-staging/arcane-duel-browser/wp002-integrated/24-ward-effects-pass.png` and `25-held-spell-effects-pass.png`. `node --check games/arcane-duel/src/combat-effects.js` and `git diff --check -- games/arcane-duel/src/combat-effects.js` passed. Parry contact could not be visually rechecked because the available integrated frames did not include a parry event.
